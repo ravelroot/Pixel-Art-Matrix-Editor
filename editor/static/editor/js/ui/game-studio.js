@@ -11,10 +11,16 @@ import { gameAudio } from '../core/game/audio.js';
 import { gamePlayer } from './game-player.js';
 import { Terminal } from './game-terminal.js';
 import { codeEditor } from './code-editor.js';
+import { field, select, numberInput, textInput, checkbox, button } from './studio-kit.js';
+import { IsoEditor } from './iso-editor.js';
+import { RpgTab } from './rpg-tab.js';
+import { MediaImporter } from './media-import.js';
+import { SCENE_VIEWS, RPG_MOVES, BATTLE_STYLES, GRAPHIC_BITS, SCENE_BITS, graphicBits, WOBBLE_LEVELS, SCENE_WOBBLE, wobbleLevel, newIsoSettings, newRpgSettings, ISO_MAX_SIDE } from '../core/game/rpg-data.js';
 import { gameScript } from '../core/game/script.js';
 import { compileGame, checkGame, bakeSprite } from '../core/game/compile.js';
-import { gameHtml } from '../core/game/bundle.js';
+import { gameHtml, gameExtensions } from '../core/game/bundle.js';
 import { sampleGame } from '../core/game/sample.js';
+import { sampleIsoGame, sampleRpgGame } from '../core/game/sample-rpg.js';
 import {
   BEHAVIORS,
   PROP_LABELS,
@@ -47,7 +53,10 @@ import {
   STRING_LIMITS,
   newGame,
   newScene,
+  newIsoScene,
+  newRpgScene,
   newActor,
+  PROP_CHOICES,
   newSound,
   normalizeGame,
   serializeGame,
@@ -66,6 +75,7 @@ const TABS = [
   ['sprites', 'Sprites'],
   ['tiles', 'Tiles'],
   ['rules', 'Regras'],
+  ['rpg', 'RPG'],
   ['code', 'Código'],
   ['sounds', 'Sons'],
   ['settings', 'Jogo'],
@@ -78,6 +88,8 @@ const TOOLS = [
   ['actor', 'Colocar ator', 'plus', 'A'],
   ['select', 'Mover ator', 'move', 'V'],
 ];
+const REGION_TOOL = ['region', 'Pintar região de encontros', 'spray', 'J'];
+const REGION_COLORS = ['rgba(0,0,0,0)', 'rgba(208,74,58,0.45)', 'rgba(85,163,214,0.45)', 'rgba(138,154,74,0.5)', 'rgba(171,91,180,0.45)', 'rgba(232,163,60,0.5)', 'rgba(107,214,255,0.45)', 'rgba(250,246,239,0.45)', 'rgba(92,64,52,0.55)'];
 const FLAG_COLORS = { solid: 'rgba(93,28,22,0.55)', platform: 'rgba(122,110,70,0.6)', hazard: 'rgba(208,74,58,0.65)', ladder: 'rgba(160,120,60,0.55)', water: 'rgba(60,120,190,0.55)', ice: 'rgba(170,220,240,0.6)', bounce: 'rgba(190,90,200,0.55)' };
 const FLAG_SHORT = { solid: 'S', platform: 'P', hazard: '!', ladder: 'H', water: '~', ice: '*', bounce: '^' };
 
@@ -85,6 +97,8 @@ const engine = gameEngine();
 const audio = gameAudio();
 const player = gamePlayer();
 const script = gameScript();
+const ext = gameExtensions();
+const extCore = { iso: ext.iso, jrpg: ext.jrpg, rpg: ext.rpg };
 
 function readStored() {
   try {
@@ -101,42 +115,6 @@ function canvasFromPixels(pixels, w, h) {
   c.height = h;
   c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer.slice(pixels.byteOffset, pixels.byteOffset + pixels.byteLength)), w, h), 0, 0);
   return c;
-}
-
-function field(label, control, hint = '') {
-  return el('label', { class: 'field jogo-campo' }, el('span', {}, label), control, hint ? el('small', { class: 'jogo-dica' }, hint) : null);
-}
-
-function select(options, value, onchange, label = '') {
-  const s = el('select', { 'aria-label': label || null }, options.map(([v, t]) => el('option', { value: v, selected: String(v) === String(value ?? '') }, t)));
-  s.addEventListener('change', () => onchange(s.value));
-  return s;
-}
-
-function numberInput(value, onchange, { min = -1e6, max = 1e6, step = 1 } = {}) {
-  const i = el('input', { type: 'number', value: value, min, max, step });
-  i.addEventListener('change', () => {
-    const n = Number(i.value);
-    if (!Number.isFinite(n)) return;
-    onchange(Math.max(min, Math.min(max, n)));
-  });
-  return i;
-}
-
-function textInput(value, onchange, max = 80) {
-  const i = el('input', { type: 'text', value: value ?? '', maxlength: max, spellcheck: 'false' });
-  i.addEventListener('change', () => onchange(i.value));
-  return i;
-}
-
-function checkbox(checked, onchange, label) {
-  const i = el('input', { type: 'checkbox', checked: Boolean(checked) });
-  i.addEventListener('change', () => onchange(i.checked));
-  return el('label', { class: 'jogo-check' }, i, el('span', {}, label));
-}
-
-function button(label, onclick, { primary = false, danger = false, small = true, iconName = '', title = '' } = {}) {
-  return el('button', { type: 'button', class: `button${small ? ' small' : ''}${primary ? ' primary' : ''}${danger ? ' danger' : ''}`, title: title || null, onclick }, iconName ? el('span', { class: 'jogo-ico', html: icon(iconName, 14) }) : null, label);
 }
 
 export class GameStudio {
@@ -164,6 +142,10 @@ export class GameStudio {
     this.saveTimer = 0;
     this.raf = 0;
     this.previews = [];
+    this.isoEditor = new IsoEditor(this);
+    this.rpgTab = new RpgTab(this);
+    this.importer = new MediaImporter(this);
+    this.regionBrush = 1;
   }
 
   load() {
@@ -241,6 +223,7 @@ export class GameStudio {
     this.sceneId = game.start;
     this.selected = null;
     this.fixSelection();
+    if (this.nameInput) this.nameInput.value = game.name;
     this.changed();
     if (message) notify(message, 'success');
   }
@@ -306,6 +289,7 @@ export class GameStudio {
     this.build();
     document.body.append(this.dialog);
     this.dialog.showModal();
+    this.dialog.focus();
     window.addEventListener('keydown', this.onKey);
     this.render();
     this.updateHeader();
@@ -372,7 +356,7 @@ export class GameStudio {
     this.statusLine = el('span', { class: 'jogo-status mono' });
     this.dialog = el(
       'dialog',
-      { class: 'jogo', 'aria-label': 'Estúdio de jogo' },
+      { class: 'jogo', 'aria-label': 'Estúdio de jogo', tabindex: '-1' },
       el(
         'header',
         { class: 'jogo-topo' },
@@ -400,6 +384,23 @@ export class GameStudio {
     this.onKey = (e) => {
       if (this.dialog && !e.defaultPrevented && !document.querySelector('dialog.dialog[open]')) this.key(e);
     };
+    this.dialog.addEventListener('dragover', (e) => {
+      if ([...(e.dataTransfer?.types || [])].includes('Files')) {
+        e.preventDefault();
+        this.dialog.classList.add('soltando');
+      }
+    });
+    this.dialog.addEventListener('dragleave', (e) => {
+      if (e.target === this.dialog) this.dialog.classList.remove('soltando');
+    });
+    this.dialog.addEventListener('drop', (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      this.dialog.classList.remove('soltando');
+      if (!file) return;
+      e.preventDefault();
+      const target = this.tab === 'tiles' ? 'tileset' : this.tab === 'actors' ? 'actor' : this.tab === 'scene' && this.scene.view === 'iso' ? 'terrain' : 'sprite';
+      this.importer.open(target, file);
+    });
   }
 
   menuButton() {
@@ -407,9 +408,13 @@ export class GameStudio {
     const items = [
       ['Novo jogo em branco', () => this.newGame()],
       ['Abrir o jogo de exemplo', () => this.loadSample()],
+      ['Abrir exemplo isométrico (tático e exploração)', () => this.loadSample('iso')],
+      ['Abrir exemplo de RPG (estilo FF e Chrono Trigger)', () => this.loadSample('rpg')],
       ['-'],
       ['Abrir arquivo .crivojogo…', () => this.openFile()],
       ['Salvar arquivo .crivojogo…', () => this.saveFile()],
+      ['-'],
+      ['Importar mídia (imagem, GIF, vídeo, Aseprite)…', () => this.importer.open('sprite')],
       ['-'],
       ['Exportar jogo (HTML)…', () => this.exportHtml()],
       ['Exportar dados do jogo (JSON)…', () => this.exportJson()],
@@ -495,8 +500,10 @@ export class GameStudio {
     } else if (ctrl && k === 's') {
       e.preventDefault();
       this.saveFile();
+    } else if (this.tab === 'scene' && !ctrl && this.scene.view === 'iso') {
+      if (this.isoEditor.key(e)) e.preventDefault();
     } else if (this.tab === 'scene' && !ctrl) {
-      const tool = TOOLS.find((t) => t[3].toLowerCase() === k);
+      const tool = (this.scene.view === 'rpg' ? [...TOOLS, REGION_TOOL] : TOOLS).find((t) => t[3].toLowerCase() === k);
       if (tool && !(this.tab === 'scene' && this.selected && document.activeElement?.closest?.('.jogo-inspetor'))) {
         this.tool = tool[0];
         this.render();
@@ -525,8 +532,13 @@ export class GameStudio {
     if (!this.dialog) return;
     this.previews = [];
     const tab = this.tab;
+    const iso = tab === 'scene' && this.scene.view === 'iso';
     const content =
-      tab === 'scene'
+      iso
+        ? this.isoEditor.tab()
+        : tab === 'rpg'
+          ? this.rpgTab.tab()
+          : tab === 'scene'
         ? this.sceneTab()
         : tab === 'actors'
           ? this.actorsTab()
@@ -549,7 +561,9 @@ export class GameStudio {
       stage.scrollLeft = scroll;
       stage.scrollTop = scrollTop;
     }
-    if (tab === 'scene') this.drawScene();
+    if (iso) this.isoEditor.draw();
+    else if (tab === 'scene') this.drawScene();
+    else if (tab === 'rpg') this.rpgTab.after();
   }
 
   preview(spriteId, anim = '', size = 64) {
@@ -606,11 +620,12 @@ export class GameStudio {
       this.sceneId = id;
       this.selected = null;
       this.render();
-    }, (s) => [el('span', {}, s.name), s.id === g.start ? el('small', { class: 'jogo-selo' }, 'início') : null]);
+    }, (s) => [el('span', {}, s.name), s.view === 'iso' ? el('small', { class: 'jogo-selo' }, 'iso') : s.view === 'rpg' ? el('small', { class: 'jogo-selo' }, 'rpg') : null, s.id === g.start ? el('small', { class: 'jogo-selo' }, 'início') : null]);
     const props = el(
       'div',
       { class: 'jogo-form' },
       field('Nome da cena', textInput(scene.name, (v) => this.edit(() => (scene.name = v.trim() || scene.name)))),
+      this.viewSelect(),
       el(
         'div',
         { class: 'jogo-linha' },
@@ -619,9 +634,10 @@ export class GameStudio {
       ),
       field('Tileset', select([['', '(nenhum)'], ...g.tilesets.map((t) => [t.id, t.name])], scene.tileset, (v) => this.edit(() => (scene.tileset = v)))),
       field('Cor de fundo', this.colorInput(scene.background || g.background, (v) => this.edit(() => (scene.background = v)))),
-      field('Paisagem ao fundo', select(this.spriteOptions(), scene.backdrop, (v) => this.edit(() => (scene.backdrop = v))), 'Um sprite que se repete atrás da cena, com profundidade.'),
+      field('Paisagem ao fundo', el('div', { class: 'jogo-linha' }, select(this.spriteOptions(), scene.backdrop, (v) => this.edit(() => (scene.backdrop = v))), button('Importar…', () => this.importer.open('backdrop'), { iconName: 'photo', title: 'Usa uma imagem ou GIF como paisagem' })), 'Um sprite que se repete atrás da cena, com profundidade.'),
       field('Profundidade da paisagem (%)', numberInput(scene.parallax ?? 50, (v) => this.edit(() => (scene.parallax = Math.round(Math.max(0, Math.min(100, v)))), false), { min: 0, max: 100 }), '0 fica parada, 100 anda junto com a cena.'),
       field('Música (notas)', this.musicInput(scene), 'Ex.: 140: C5 E5 G5 C6*2 - G5. Opcional: "triangular:" depois do andamento.'),
+      scene.view === 'rpg' ? this.rpgScenePanel(scene) : null,
       el('h3', {}, 'Luz, clima e câmera'),
       el(
         'div',
@@ -635,6 +651,7 @@ export class GameStudio {
         'div',
         { class: 'jogo-linha' },
         field('Clima', select(WEATHER, scene.weather || '', (v) => this.edit(() => (scene.weather = v), false))),
+        field('Polígonos tremidos', select(SCENE_WOBBLE, scene.wobble === null || scene.wobble === undefined ? '' : String(scene.wobble), (v) => this.edit(() => (scene.wobble = wobbleLevel(v, null)), false))),
         field('Zoom', select([['0.5', '50%'], ['1', '100%'], ['1.5', '150%'], ['2', '200%'], ['3', '300%'], ['4', '400%']], String(scene.zoom || 1), (v) => this.edit(() => (scene.zoom = Number(v)), false))),
       ),
       checkbox(Boolean(scene.persistent), (v) => this.edit(() => (scene.persistent = v), false), 'Cena persistente (lembra itens pegos, inimigos derrotados e posições ao voltar)'),
@@ -652,7 +669,7 @@ export class GameStudio {
     const tools = el(
       'div',
       { class: 'jogo-ferramentas', role: 'toolbar', 'aria-label': 'Ferramentas da cena' },
-      TOOLS.map(([id, label, ic, key]) =>
+      (scene.view === 'rpg' ? [...TOOLS, REGION_TOOL] : TOOLS).map(([id, label, ic, key]) =>
         el('button', {
           type: 'button',
           class: `tool${this.tool === id ? ' active' : ''}`,
@@ -677,6 +694,7 @@ export class GameStudio {
       }, 'Camada de tiles'),
       checkbox(this.showGrid, (v) => ((this.showGrid = v), this.drawScene()), 'Grade'),
       checkbox(this.showFlags, (v) => ((this.showFlags = v), this.drawScene()), 'Colisão'),
+      scene.rpg ? checkbox(this.showRegions, (v) => ((this.showRegions = v), this.drawScene()), 'Regiões') : null,
       el('span', { class: 'jogo-sep' }),
       button('Testar daqui', () => this.testHere(), { iconName: 'play', title: 'Testa com o jogador no último ponto da cena onde o mouse passou (Shift+F5)' }),
     );
@@ -797,10 +815,71 @@ export class GameStudio {
     this.changed(render);
   }
 
+  viewSelect() {
+    return field('Tipo de cena', select(SCENE_VIEWS, this.scene.view || 'side', (v) => this.convertScene(v)), 'Lateral para plataforma e ação, isométrica para tática e exploração em 3D, RPG para mapas em visão 3/4.');
+  }
+
+  convertScene(view) {
+    const scene = this.scene;
+    if ((scene.view || 'side') === view) return;
+    this.edit(() => {
+      delete scene.iso;
+      delete scene.rpg;
+      if (view === 'side') delete scene.view;
+      else if (view === 'iso') {
+        scene.view = 'iso';
+        scene.iso = newIsoSettings(scene.cols, scene.rows);
+        resizeScene(scene, Math.min(scene.cols, ISO_MAX_SIDE), Math.min(scene.rows, ISO_MAX_SIDE));
+        scene.background = scene.iso.sky;
+        for (const e of scene.entities) {
+          e.x = Math.max(0, Math.min(scene.cols - 1, Math.round(e.x / 16))) * 16;
+          e.y = Math.max(0, Math.min(scene.rows - 1, Math.round(e.y / 16))) * 16;
+        }
+      } else {
+        scene.view = 'rpg';
+        scene.rpg = newRpgSettings(scene.cols, scene.rows);
+      }
+      this.selected = null;
+    });
+    notify(view === 'iso' ? 'Cena isométrica: esculpa alturas, pinte terrenos e gire a câmera com Q e E.' : view === 'rpg' ? 'Cena de RPG: pinte tiles, regiões de encontro (J) e coloque o Herói de RPG.' : 'Cena lateral.', 'info', 4500);
+  }
+
+  rpgScenePanel(scene) {
+    const r = scene.rpg;
+    const g = this.game;
+    const troops = g.rpg?.troops || [];
+    const region = this.regionBrush;
+    const list = r.encounters[region] || [];
+    return el(
+      'div',
+      { class: 'jogo-form' },
+      el('h3', {}, 'RPG'),
+      field('Jeito de andar', select(RPG_MOVES, r.move, (v) => this.edit(() => (r.move = v), false)), 'O Herói de RPG pode trocar isso nas propriedades dele.'),
+      field('Gráfico', select(SCENE_BITS, r.bits === null || r.bits === undefined ? '' : String(r.bits), (v) => this.edit(() => (r.bits = graphicBits(v, null)), false)), '8, 16, 32 ou 64 bits: cores, resolução e efeitos de cada geração.'),
+      el('div', { class: 'jogo-linha' }, checkbox(r.followers, (v) => this.edit(() => (r.followers = v), false), 'Grupo segue o líder'), checkbox(r.run, (v) => this.edit(() => (r.run = v), false), 'Correr com Shift')),
+      field('Encontros aleatórios a cada ~N passos', numberInput(r.rate, (v) => this.edit(() => (r.rate = Math.round(v)), false), { min: 0, max: 255 }), '0 desliga. Use as regiões (J) para mudar as tropas por área do mapa.'),
+      field('Estilo da batalha', select(BATTLE_STYLES, r.battleStyle, (v) => this.edit(() => (r.battleStyle = v), false))),
+      el('div', { class: 'jogo-linha' }, field('Fundo da batalha', select(this.spriteOptions('(cor)'), r.battleBack, (v) => this.edit(() => (r.battleBack = v), false))), field('Cor do fundo', this.colorInput(r.battleBackColor, (v) => this.edit(() => (r.battleBackColor = v), false)))),
+      button('Importar fundo de batalha…', () => this.importer.open('battle'), { iconName: 'photo' }),
+      field('Música da batalha (notas)', textInput(r.battleMusic, (v) => this.edit(() => (r.battleMusic = v.trim()), false), 400)),
+      checkbox(r.saveAnywhere, (v) => this.edit(() => (r.saveAnywhere = v), false), 'Pode salvar pelo menu em qualquer lugar'),
+      el('h3', {}, 'Regiões de encontro'),
+      field('Região', select(Array.from({ length: 9 }, (_, i) => [String(i), i ? `Região ${i}` : 'Região 0 (o resto do mapa)']), String(region), (v) => {
+        this.regionBrush = Number(v);
+        this.render();
+      })),
+      troops.length
+        ? el('div', { class: 'jogo-escolhas' }, troops.map((t) => checkbox(list.includes(t.id), (v) => this.edit(() => (r.encounters[region] = v ? [...list, t.id] : list.filter((x) => x !== t.id)), false), t.name)))
+        : el('p', { class: 'jogo-dica' }, 'Crie tropas de inimigos na aba RPG.'),
+      el('p', { class: 'jogo-dica' }, 'Com a ferramenta J, pinte a região no mapa (botão direito volta para a região 0).'),
+    );
+  }
+
   addScene() {
     const g = this.game;
     this.edit(() => {
-      const s = newScene(`Fase ${g.scenes.length + 1}`, this.scene.cols, this.scene.rows);
+      const view = this.scene.view;
+      const s = view === 'iso' ? newIsoScene(`Fase ${g.scenes.length + 1}`, this.scene.cols, this.scene.rows, this.scene.iso.mode) : view === 'rpg' ? newRpgScene(`Fase ${g.scenes.length + 1}`, this.scene.cols, this.scene.rows) : newScene(`Fase ${g.scenes.length + 1}`, this.scene.cols, this.scene.rows);
       s.tileset = this.scene.tileset;
       g.scenes.push(s);
       this.sceneId = s.id;
@@ -884,6 +963,16 @@ export class GameStudio {
       }
     }
     ctx.globalAlpha = 1;
+    if (scene.rpg && (this.tool === 'region' || this.showRegions)) {
+      for (let r = 0; r < scene.rows; r++) {
+        for (let c = 0; c < scene.cols; c++) {
+          const k = scene.rpg.regions[r * scene.cols + c];
+          if (!k) continue;
+          ctx.fillStyle = REGION_COLORS[k];
+          ctx.fillRect(c * tw, r * th, tw, th);
+        }
+      }
+    }
     for (const e of scene.entities) {
       const a = this.game.actors.find((x) => x.id === e.actor);
       const art = a && this.spriteArt(a.sprite);
@@ -973,6 +1062,15 @@ export class GameStudio {
     this.drawScene();
   }
 
+  paintRegion(c, r, value) {
+    const s = this.scene;
+    if (!s.rpg || c < 0 || r < 0 || c >= s.cols || r >= s.rows) return false;
+    const i = r * s.cols + c;
+    if (s.rpg.regions[i] === value) return false;
+    s.rpg.regions[i] = value;
+    return true;
+  }
+
   paintCell(c, r, value) {
     const s = this.scene;
     if (c < 0 || r < 0 || c >= s.cols || r >= s.rows) return false;
@@ -993,6 +1091,8 @@ export class GameStudio {
       this.drag = { right, moved: false };
       if (this.tool === 'tile' || this.tool === 'erase') {
         this.paintCell(cell.c, cell.r, this.tool === 'erase' || right ? 0 : this.brushTile);
+      } else if (this.tool === 'region' && scene.rpg) {
+        this.paintRegion(cell.c, cell.r, right ? 0 : this.regionBrush);
       } else if (this.tool === 'fill') {
         floodTiles(scene, cell.c, cell.r, right ? 0 : this.brushTile, this.layer === 'back' ? 'back' : 'tiles');
       } else if (this.tool === 'rect') {
@@ -1030,7 +1130,9 @@ export class GameStudio {
         return;
       }
       this.drag.moved = true;
-      if (this.tool === 'tile' || this.tool === 'erase') {
+      if (this.tool === 'region' && scene.rpg) {
+        if (this.paintRegion(cell.c, cell.r, this.drag.right ? 0 : this.regionBrush)) this.drawScene();
+      } else if (this.tool === 'tile' || this.tool === 'erase') {
         if (this.paintCell(cell.c, cell.r, this.tool === 'erase' || this.drag.right ? 0 : this.brushTile)) this.drawScene();
       } else if (this.tool === 'rect' && this.rectDrag) {
         this.rectDrag.c1 = cell.c;
@@ -1075,6 +1177,7 @@ export class GameStudio {
         'div',
         { class: 'jogo-botoes' },
         button('Novo ator', () => this.addActor(), { iconName: 'plus' }),
+        button('De uma mídia…', () => this.importer.open('actor'), { iconName: 'photo', title: 'Cria sprite e ator de uma imagem, GIF ou vídeo' }),
         a ? button('Duplicar', () => this.duplicateActor(), { iconName: 'duplicate' }) : null,
         a ? button('Excluir', () => this.deleteActor(), { iconName: 'trash', danger: true }) : null,
       ),
@@ -1087,6 +1190,17 @@ export class GameStudio {
       const [label, unit, min, max, step] = PROP_LABELS[k] || [k];
       const v = a.props[k];
       if (typeof def.props[k] === 'boolean') return checkbox(v, (x) => this.edit(() => (a.props[k] = x), false), label);
+      if (PROP_CHOICES[k] && typeof def.props[k] === 'string') return field(label, select(PROP_CHOICES[k], v, (x) => this.edit(() => (a.props[k] = x), false)));
+      if (k === 'troop') return field(label, select([['', '(nenhuma)'], ...(g.rpg?.troops || []).map((t) => [t.id, t.name])], v, (x) => this.edit(() => (a.props[k] = x), false)), 'Tropas são grupos de inimigos, criados na aba RPG.');
+      if (k === 'battle') return field(label, select([['', '(usar a tropa)'], ...g.scenes.filter((x) => x.view === 'iso' && x.iso?.mode === 'tactics').map((x) => [x.id, x.name])], v, (x) => this.edit(() => (a.props[k] = x), false)), 'Leva para uma cena isométrica tática. Ao vencer, volta para cá.');
+      if (k === 'item' || k === 'drop') return field(label, select([['', '(nenhum)'], ...(g.rpg?.items || []).map((t) => [t.id, t.name])], v, (x) => this.edit(() => (a.props[k] = x), false)));
+      if (k === 'surprise' || k === 'unit') return field(label, select([['', '(nenhum)'], ...g.actors.filter((x) => x.id !== a.id).map((x) => [x.id, x.name])], v, (x) => this.edit(() => (a.props[k] = x), false)));
+      if (k === 'skills' || k === 'stock') {
+        const names = k === 'skills' ? (g.rpg?.skills || []).map((x) => x.name) : (g.rpg?.items || []).map((x) => x.name);
+        const input = textInput(v, (x) => this.edit(() => (a.props[k] = x.slice(0, STRING_LIMITS[k] || 300)), false), STRING_LIMITS[k] || 300);
+        const chips = el('div', { class: 'jogo-chips' }, names.map((n) => el('button', { type: 'button', class: 'jogo-chip', title: `Acrescentar ${n}`, onclick: () => this.edit(() => (a.props[k] = [...String(a.props[k] || '').split(',').map((x) => x.trim()).filter(Boolean), n].filter((x, i, arr) => arr.indexOf(x) === i).join(', ').slice(0, STRING_LIMITS[k] || 300))) }, n)));
+        return el('div', { class: 'jogo-campo-largo' }, field(label, input), chips);
+      }
       if (k === 'shoot') return field(label, select([['', '(não atira)'], ...g.actors.filter((x) => x.behavior === 'projectile').map((x) => [x.id, x.name])], v, (x) => this.edit(() => (a.props[k] = x), false)), 'Crie um ator "Projétil" para usar aqui. Botão X atira.');
       if (k === 'scene') return field(label, select([['', '(a próxima cena)'], ...this.sceneOptions()], v, (x) => this.edit(() => (a.props[k] = x), false)));
       if (k === 'effect') return field(label, select(PARTICLE_PRESETS, v, (x) => this.edit(() => (a.props[k] = x), false)));
@@ -1270,6 +1384,15 @@ export class GameStudio {
       turret: 'Fica parada e atira o projétil escolhido no jogador quando ele está no alcance (e, se marcado, sem parede no meio).',
       zone: 'Uma área invisível no jogo: quando o jogador entra, envia o sinal e roda o evento Colisão. Use o tamanho da caixa de colisão para cobrir a área. Na depuração (F3), aparece em verde.',
       spawner: 'Cria o ator escolhido no intervalo definido, até o máximo vivos ao mesmo tempo. Com alcance maior que 0, só cria quando o jogador está perto. Bom para ondas de inimigos e itens que reaparecem.',
+      unit: 'Lutador de RPG. Nas cenas isométricas táticas anda pela grade, ataca e usa habilidades por turnos (estilo Final Fantasy Tactics). Nas batalhas de RPG entra no grupo ou numa tropa de inimigos. Equipe, atributos, IA e habilidades ficam aqui; habilidades e itens na aba RPG.',
+      isoHero: 'Herói de exploração isométrica (estilo Super Mario RPG): anda em 8 direções, pula com Z, sobe degraus baixos, sobe em blocos e cai de beiradas. Q e E giram a câmera.',
+      isoBlock: 'Bloco sólido no mapa isométrico. Dá para subir em cima. Com "Flutua" na instância, fica no ar: bater por baixo pulando solta o ator surpresa e soma pontos.',
+      rpgHero: 'Líder do grupo no mapa de RPG em visão 3/4. Anda passo a passo na grade (FF I, II e III) ou livre em 8 direções (Chrono Trigger). X fala e abre baús, Tab abre o menu, Shift corre.',
+      foe: 'Inimigo visível no mapa: passeia, persegue quando vê o jogador e, ao tocar, começa a batalha com a tropa escolhida (ou leva para uma cena tática isométrica). Ao vencer, ele some do mapa.',
+      chest: 'Baú que dá um item e ouro uma vez só (lembra que foi aberto). X abre olhando para ele.',
+      shop: 'Vendedor: X abre a loja para comprar os itens da lista e vender o que está na mochila pela metade do preço.',
+      inn: 'Pousada: cobra o preço e recupera a vida, a magia e os estados de todo o grupo.',
+      savepoint: 'Ponto de salvar: recupera o grupo (se marcado) e pergunta se quer salvar o jogo.',
       emitter: 'Solta o efeito de partículas escolhido no intervalo definido. Com alcance maior que 0, só solta quando o jogador está perto, o que poupa partículas em fases grandes.',
     }[b];
   }
@@ -1335,7 +1458,7 @@ export class GameStudio {
         { class: 'jogo-botoes topo' },
         button('Usar o desenho atual', () => this.importDoc(this.app.editor.doc, true), { iconName: 'plus', primary: true, title: 'Copia o projeto da aba atual do editor como sprite' }),
         tabs && tabs.tabs.length > 1 ? button('Escolher de uma aba…', () => this.importFromTabs(), { iconName: 'frames' }) : null,
-        button('Abrir arquivo (.crivo ou imagem)…', () => this.importFile(), { iconName: 'folder' }),
+        button('Importar mídia (imagem, GIF, vídeo, Aseprite)…', () => this.importer.open('sprite'), { iconName: 'photo', title: 'Reconhece o tipo do arquivo e adapta: sprite, animação, tileset, terreno, fundo ou vídeo' }),
         button('Novo sprite em branco…', () => this.blankSprite(), { iconName: 'pencil' }),
       ),
       el('p', { class: 'jogo-dica' }, 'Sprites são desenhos do Crivo: personagens (com tags para cada animação), tiles (uma folha com vários tiles lado a lado) e paisagens. Desenhe no editor e traga para cá.'),
@@ -1437,6 +1560,7 @@ export class GameStudio {
       el(
         'div',
         { class: 'jogo-botoes' },
+        button('Importar tileset…', () => this.importer.open('tileset'), { iconName: 'photo', title: 'Fatia uma imagem em tiles' }),
         button('Novo tileset', () => this.edit(() => {
           const n = { id: newId('tiles'), name: `Tiles ${g.tilesets.length + 1}`, sprite: g.sprites[0]?.id || '', tileWidth: g.gridSize || 8, tileHeight: g.gridSize || 8, flags: {} };
           g.tilesets.push(n);
@@ -1603,6 +1727,10 @@ export class GameStudio {
       factor: 'Velocidade (0,5 = metade)',
       radius: 'Raio da luz (px, 0 apaga)',
       slot: 'Espaço (0 a 9)',
+      troop: 'Tropa',
+      item: 'Item',
+      result: 'Resultado',
+      sprite: 'Vídeo ou animação (sprite)',
     }[name];
     let control;
     if (name === 'a') control = select(this.actorOptions(), obj[name], set);
@@ -1611,7 +1739,11 @@ export class GameStudio {
     else if (name === 'op') control = select(OPERATORS.map((o) => [o, o]), obj[name] || '>=', set);
     else if (name === 'target' || name === 'at') control = select(Object.entries(TARGET_LABELS), obj[name] || (kind === 'event' ? 'self' : 'a'), set);
     else if (name === 'sound') control = select(this.soundOptions(), obj[name], set);
-    else if (name === 'scene') control = select(this.sceneOptions(), obj[name], set);
+    else if (name === 'scene') control = select(obj.type === 'battle' ? this.sceneOptions('(usar a tropa)') : this.sceneOptions(), obj[name], set);
+    else if (name === 'troop') control = select([['', '(nenhuma)'], ...(g.rpg?.troops || []).map((t) => [t.id, t.name])], obj[name], set);
+    else if (name === 'item') control = select([['', '(escolha)'], ...(g.rpg?.items || []).map((t) => [t.id, t.name])], obj[name], set);
+    else if (name === 'result') control = select([['won', 'Vitória'], ['lose', 'Derrota']], obj[name] || 'won', set);
+    else if (name === 'sprite') control = select(this.spriteOptions('(escolha)'), obj[name], set);
     else if (name === 'name') control = select(this.varOptions(), obj[name], set);
     else if (name === 'lang') return null;
     else if (name === 'code') control = this.codeArea(obj.code || '', (v) => this.edit(() => (obj.code = v), false), 7, obj.lang || 'crivo', (l) => this.edit(() => (obj.lang = l), false));
@@ -1816,7 +1948,7 @@ export class GameStudio {
           el(
             'div',
             { class: 'jogo-linha' },
-            field('Tamanho base (pixels por tile)', select(SIZE_PRESETS.map((n) => [String(n), `${n} bits · ${n}×${n} px`]), String(g.gridSize || 8), (v) => this.applyGrid(Number(v))), 'Ajusta a resolução, a gravidade, as velocidades e os tiles novos para a escala escolhida.'),
+            field('Tamanho base (pixels por tile)', select(SIZE_PRESETS.map((n) => [String(n), `${n}×${n} px`]), String(g.gridSize || 8), (v) => this.applyGrid(Number(v))), 'Ajusta a resolução, a gravidade, as velocidades e os tiles novos para a escala escolhida.'),
           ),
           el('div', { class: 'jogo-linha' }, field('Largura (px)', numberInput(g.width, set('width'), { min: 32, max: 3840 })), field('Altura (px)', numberInput(g.height, set('height'), { min: 32, max: 2160 }))),
           field('Cor de fundo', this.colorInput(g.background, set('background'))),
@@ -1827,6 +1959,8 @@ export class GameStudio {
             field('Transição entre cenas', select(TRANSITIONS, g.transition ?? 'fade', set('transition'))),
           ),
           field('Velocidade do texto dos diálogos (letras/s)', numberInput(g.textSpeed || 40, set('textSpeed'), { min: 5, max: 400 })),
+          field('Gráfico das cenas isométricas e de RPG', select(GRAPHIC_BITS, String(g.bits || 0), (v) => this.edit(() => (g.bits = graphicBits(v, 0)), false)), 'Cores, resolução e efeitos de cada geração de console. Cada cena pode escolher outro.'),
+          field('Polígonos tremidos (estilo PS1)', select(WOBBLE_LEVELS, String(g.wobble || 0), (v) => this.edit(() => (g.wobble = wobbleLevel(v, 0)), false)), 'A tela vira uma malha que treme com a câmera, com texturas deformadas e sem suavização. Combine com 32 bits para o visual completo.'),
           el(
             'div',
             { class: 'jogo-linha' },
@@ -1942,7 +2076,8 @@ export class GameStudio {
       terminal.print(entry.text, entry.kind === 'error' ? 'error' : 'print');
       if (entry.kind === 'error' && terminal.root.hidden) toggleTerminal();
     };
-    this.testing.run = player.play({ engine, audio, script, onLog, data, canvas, scene: sceneId, skipTitle: true, host, onExit: () => this.stopTest() });
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur?.();
+    this.testing.run = player.play({ engine, audio, script, onLog, data, canvas, scene: sceneId, skipTitle: true, host, onExit: () => this.stopTest(), ext });
     if (at && this.testing.run.game.place(at.x, at.y)) terminal.print(`Jogador colocado em x ${at.x}, y ${at.y}.`, 'info');
     terminal.print('Terminal ligado ao jogo. Digite ajuda para ver as funções. self é o jogador.', 'info');
     canvas.focus?.();
@@ -1986,7 +2121,7 @@ export class GameStudio {
       notify('Grave pelo menos um instante de jogo para fazer o GIF.', 'warning');
       return null;
     }
-    const k = Math.max(1, Math.min(4, Math.floor(480 / Math.max(rec.w, rec.h))));
+    const k = Math.max(1, Math.min(4, Math.round(480 / Math.max(rec.w, rec.h))));
     const frames = k > 1 ? rec.frames.map((f) => scaleNearest(f, rec.w, rec.h, k)) : rec.frames;
     const gif = encodeGIF(frames, rec.w * k, rec.h * k, { delays: frames.map(() => 40) });
     this.lastGif = { bytes: gif.length, frames: frames.length, width: rec.w * k, height: rec.h * k };
@@ -2042,7 +2177,7 @@ export class GameStudio {
   sandboxGame(terminal) {
     if (!this.sandbox) {
       const data = this.compiled();
-      this.sandbox = engine.createGame(data, { seed: 1, script, onLog: (entry) => terminal.print(entry.text, entry.kind === 'error' ? 'error' : 'print') });
+      this.sandbox = engine.createGame(data, { seed: 1, script, ext: extCore, onLog: (entry) => terminal.print(entry.text, entry.kind === 'error' ? 'error' : 'print') });
       this.sandbox.reset();
       this.sandbox.load(this.sceneId);
       this.sandbox.effects.length = 0;
@@ -2166,6 +2301,7 @@ export class GameStudio {
         this.edit(() => (e.flip = v), false);
         this.drawScene();
       }, 'Espelhada'),
+      this.scene.view === 'rpg' ? field('Olhando para', select([['0', 'Cima'], ['1', 'Direita'], ['2', 'Baixo'], ['3', 'Esquerda']], String(e.face ?? 2), (v) => this.edit(() => (e.face = Number(v)), false))) : null,
       field('Código da instância (roda quando ela surge)', this.codeArea(e.code || '', (v) => this.edit(() => (v.trim() ? (e.code = v) : delete e.code), false), 5, e.lang || 'crivo', (l) => this.edit(() => (e.lang = l), false))),
       button('Tirar da cena', () => this.edit(() => {
         this.scene.entities = this.scene.entities.filter((x) => x !== e);
@@ -2198,9 +2334,15 @@ export class GameStudio {
     });
   }
 
-  loadSample() {
-    confirm('Jogo de exemplo', 'Abrir o jogo de exemplo (Gotinha e as moedas)? O jogo atual sai do rascunho (salve o arquivo antes, se quiser guardar).', 'Abrir', true).then((ok) => {
-      if (ok) this.replace(normalizeGame(sampleGame()), 'Jogo de exemplo aberto. Aperte F5 para jogar.');
+  loadSample(kind = 'side') {
+    const samples = {
+      side: ['A Noite do Castelo, plataforma gótica com três fases e chefe', sampleGame],
+      iso: ['Crônicas da Colina, isométrico com exploração e batalha tática', sampleIsoGame],
+      rpg: ['Lendas de Aurora, RPG com vila, floresta de outono, caverna e técnicas em grupo', sampleRpgGame],
+    };
+    const [label, make] = samples[kind] || samples.side;
+    return confirm('Jogo de exemplo', `Abrir o exemplo ${label}? O jogo atual sai do rascunho (salve o arquivo antes, se quiser guardar).`, 'Abrir', true).then((ok) => {
+      if (ok) this.replace(normalizeGame(make()), 'Jogo de exemplo aberto. Aperte F5 para jogar.');
     });
   }
 

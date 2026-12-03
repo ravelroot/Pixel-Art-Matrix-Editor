@@ -6,7 +6,7 @@
 
 <p align="center">
   Editor de pixel art que roda no navegador e trata a imagem como ela é: uma matriz de pixels RGBA. Desenhe com lápis, spray, balde, linhas, curvas, formas, pontilhado e degradês, selecione com retângulo, elipse, laço ou varinha mágica, organize em camadas e grupos com modos de mistura, anime quadro a quadro com tags e cels vinculados e exporte PNG, GIF e PNG animados, sprite sheets, arquivos <code>.ase</code> com camadas ou a própria matriz em JSON, CSV, JavaScript, Python, C e Java para usar direto no seu jogo.<br>
-  Ou monte o jogo no próprio Crivo: o <b>Estúdio de jogo</b> junta cenas com tiles, personagens, inimigos, itens, regras, sons de 8 bits e música, sem código, e exporta o jogo pronto numa página <code>.html</code>. Na 2.5.0 ele virou um motor completo: luz e escuridão, câmera com zoom e zona morta, escadas, água, plataformas móveis, pontos de controle, áreas de gatilho, emissores de partículas, diálogos, inimigos com A*, tweens, sinais, salvar o progresso, eventos de desenho e mapas nas três linguagens.<br>
+  Ou monte o jogo no próprio Crivo: o <b>Estúdio de jogo</b> junta cenas com tiles, personagens, inimigos, itens, regras, sons de 8 bits e música, sem código, e exporta o jogo pronto numa página <code>.html</code>. Na 2.5.0 ele virou um motor completo, e na 3.0.0 ganhou mais dois: <b>isométrico</b>, com batalhas táticas no estilo Final Fantasy Tactics e exploração com pulo e alturas no estilo Super Mario RPG, e <b>RPG em terceira pessoa</b>, no estilo Final Fantasy I, II e III e Chrono Trigger, com grupo, encontros, batalhas ATB, lojas e pousadas. Na 3.1.0, os três jogos de exemplo foram refeitos com muito mais detalhe, e o gráfico ganhou estilos de <b>8, 16, 32 e 64 bits</b> e <b>polígonos tremidos</b> no estilo do PlayStation. Qualquer imagem, GIF ou vídeo entra no jogo pelo <b>Importar mídia</b>, que reconhece o arquivo e o adapta.<br>
   Roda de três maneiras: app desktop para Windows (<code>Crivo.exe</code>), servidor local com backend ou arquivo único no navegador (<code>Crivo.html</code>).<br>
   Ou abra direto no navegador, sem baixar nada: <a href="https://ravelroot.github.io/Pixel-Art-Matrix-Editor/">ravelroot.github.io/Pixel-Art-Matrix-Editor</a>.<br>
   Pronto para baixar e usar.
@@ -18,15 +18,15 @@
 
 ---
 
-> **Manual completo:** [`Manual-Crivo.pdf`](Manual-Crivo.pdf) explica as três maneiras de rodar (app desktop, servidor local e arquivo único), cada uma das 23 ferramentas, seleção, camadas e grupos, modos de mistura, tags, tilemaps, slices, cor e paletas, ajustes, arquivos `.ase`, abas, o Caderno (2.3.0), o Estúdio de jogo (2.4.0: o passo a passo do primeiro jogo, cenas, atores, eventos, regras, código em Crivo Script, C++ e Lua, terminal, depuração e exportação do jogo), o motor profissional e os comandos novos de pixel art (2.5.0: física de escadas, água, gelo e molas, comportamentos novos, câmera, luz, clima, diálogos, sinais, tweens, A*, salvar o progresso, eventos de desenho, mapas, tiles animados, Scale2x, sel-out e redução de cores), exportação, a matemática por trás dos algoritmos (Bresenham, flood fill, OKLCH, pontilhado de Bayer, LZW do GIF, RLE), a janela Salvar como, o tutorial rápido, a API, a ferramenta em Java, a configuração, a segurança, os testes e a solução de problemas, passo a passo (cópia em [`docs/`](docs/Manual-Crivo.pdf)).
+> **Manual completo:** [`Manual-Crivo.pdf`](Manual-Crivo.pdf) explica as três maneiras de rodar (app desktop, servidor local e arquivo único), cada uma das 23 ferramentas, seleção, camadas e grupos, modos de mistura, tags, tilemaps, slices, cor e paletas, ajustes, arquivos `.ase`, abas, o Caderno (2.3.0), o Estúdio de jogo (2.4.0: o passo a passo do primeiro jogo, cenas, atores, eventos, regras, código em Crivo Script, C++ e Lua, terminal, depuração e exportação do jogo), o motor profissional e os comandos novos de pixel art (2.5.0: física de escadas, água, gelo e molas, comportamentos novos, câmera, luz, clima, diálogos, sinais, tweens, A*, salvar o progresso, eventos de desenho, mapas, tiles animados, Scale2x, sel-out e redução de cores), os motores isométrico e de RPG e a importação de mídia (3.0.0: editor isométrico, batalha tática, exploração com pulo, RPG em terceira pessoa, batalhas ATB e no mapa, aba RPG, comportamentos e funções novas e o passo a passo da primeira batalha tática e do primeiro RPG), os exemplos refeitos e o gráfico retrô (3.1.0: os três jogos de exemplo, os gráficos de 8 a 64 bits e os polígonos tremidos), exportação, a matemática por trás dos algoritmos (Bresenham, flood fill, OKLCH, pontilhado de Bayer, LZW do GIF, RLE), a janela Salvar como, o tutorial rápido, a API, a ferramenta em Java, a configuração, a segurança, os testes e a solução de problemas, passo a passo (cópia em [`docs/`](docs/Manual-Crivo.pdf)).
 
-> **Banco de dados:** [`Banco-de-Dados-Crivo.pdf`](Banco-de-Dados-Crivo.pdf) traz o diagrama de relacionamentos, todas as tabelas (inclusive `tag`, `slice` e `tileset`, da 2.1.0) com campos, tipos, chaves e restrições, o formato binário das células, o controle de versões, consultas prontas, como preparar o PostgreSQL e as regras de integridade e segurança dos dados; na 2.4.0, uma seção sobre o formato `.crivojogo` dos jogos, que fica fora do banco, e na 2.5.0 os campos da versão 2 desse formato.
+> **Banco de dados:** [`Banco-de-Dados-Crivo.pdf`](Banco-de-Dados-Crivo.pdf) traz o diagrama de relacionamentos, todas as tabelas (inclusive `tag`, `slice` e `tileset`, da 2.1.0) com campos, tipos, chaves e restrições, o formato binário das células, o controle de versões, consultas prontas, como preparar o PostgreSQL e as regras de integridade e segurança dos dados; na 2.4.0, uma seção sobre o formato `.crivojogo` dos jogos, que fica fora do banco, na 2.5.0 os campos da versão 2 desse formato na 3.0.0 os da versão 3 (cenas isométricas e de RPG, grupo, habilidades, itens, terrenos e tropas) e na 3.1.0 os campos `bits` e `wobble` do gráfico retrô.
 
-> **Ferramentas e desafios:** [`Ferramentas-Crivo.pdf`](Ferramentas-Crivo.pdf) ilustra as ferramentas em cartões, agora também as do Estúdio de jogo, o terminal (F4), a depuração (F3), os tiles e comportamentos da 2.5.0 e os comandos novos do menu Imagem, e [`Desafios-Crivo.pdf`](Desafios-Crivo.pdf) traz 16 desafios, dos quais quatro novos da 2.5.0: a mina escura, o mineiro que fala, a ponte que se mexe e o caçador que acha o caminho (cópias em [`docs/`](docs/)).
+> **Ferramentas e desafios:** [`Ferramentas-Crivo.pdf`](Ferramentas-Crivo.pdf) ilustra as ferramentas em cartões, agora também as do Estúdio de jogo, o terminal (F4), a depuração (F3), os tiles e comportamentos da 2.5.0, os comandos novos do menu Imagem na 3.0.0, o editor isométrico, as batalhas, a aba RPG e a importação de mídia e, na 3.1.0, o gráfico retrô e os exemplos refeitos, e [`Desafios-Crivo.pdf`](Desafios-Crivo.pdf) traz 24 desafios, dos quais quatro novos da 3.1.0: a caçada no castelo, a clareira de outono, a câmera de skate e as quatro gerações (cópias em [`docs/`](docs/)).
 
-> **Versão 2.5.0 (Atual):** o **motor de jogo profissional** e nove comandos novos de **pixel art**. O Estúdio de jogo ganhou escadas, água, gelo e molas, pulo na parede e investida, plataformas móveis, pontos de controle, personagens que falam, inimigos que acham o caminho com **A\***, torres que atiram, áreas de gatilho, emissores de partículas, geradores de atores, **câmera** com zoom e quatro modos, **luz e escuridão** por cena, clima, efeitos de partículas, transições e filtros de tela, **tweens**, **sinais**, **diálogos**, **salvar o progresso**, eventos de **desenho** e de **mouse**, tiles animados, **mapas e tabelas** nas três linguagens, mais de 50 funções novas, **Testar daqui** (Shift+F5), **gravação do jogo em GIF** (F6) e uma depuração mais completa. O menu Imagem ganhou contorno interno, contorno seletivo (sel-out), sombra projetada, sombreamento automático, limpar pixels soltos, reduzir cores, mapa de degradê e ampliação **Scale2x/Scale3x/Scale4x**, e o menu Cor ganhou a rampa com desvio de matiz. O exemplo ganhou a Fase 3, a mina escura. Nada muda no formato `.crivo`, na API nem no banco. Detalhes em [Motor profissional e pixel art (2.5.0)](#motor-profissional-e-pixel-art-250).
+> **Versão 3.1.0 (Atual):** os **três jogos de exemplo refeitos** com o máximo de detalhe em gráfico e mecânica, e dois recursos de **gráfico retrô**. *A Noite do Castelo* (novo exemplo de plataforma) é uma ação gótica com chicote de corrente, machado em arco que gasta almas, velas que soltam prêmios, gárgula de pedra alada, cronômetro e chefe com padrão de ataques; *Lendas de Aurora* ganhou personagens de dois tiles de altura, uma floresta de outono com copas recortadas e penhascos, diabretes que atacam no próprio mapa e técnicas em dupla e em trio; *Crônicas da Colina* ganhou uma quarta unidade, a Clériga, e terrenos com paleta terrosa. O **gráfico por geração** deixa cada jogo ou cena com cara de **8 bits** (paleta do NES em blocos de 2×2), **16 bits** (5 bits por canal, como o SNES), **32 bits** (pontilhado de Bayer, como o PlayStation) ou **64 bits** (suavizado, como o Nintendo 64), e os **polígonos tremidos** transformam a tela numa malha que treme com a câmera, com texturas deformadas pelo mapeamento afim e sem suavização, em três intensidades. Nada muda no formato `.crivo`, na API nem no banco; o `.crivojogo` continua na versão 3. Detalhes em [Exemplos refeitos e gráfico retrô (3.1.0)](#exemplos-refeitos-e-gráfico-retrô-310).
 
-> **Versão 2.4.0 (Anterior):** o **Estúdio de jogo**, com menu próprio na barra (entre Caderno e Ajuda) e atalho F9, monta jogos de pixel art a partir dos seus desenhos, sem código: cenas com tiles, atores com comportamentos prontos (jogador de plataforma ou com visão de cima, inimigos, itens, saídas, tiros), objetos com eventos e ações (criar, passo, alarmes, colisão, teclas, destruir), pai, profundidade, **código em Crivo Script, C++ e Lua com terminal**, tamanhos de 8 a 1024 px, regras "quando… então…", sons de 8 bits e música, teste na hora (F5) e exportação para um único `.html` que roda em qualquer navegador, inclusive no celular e com controle. Já vem com um jogo de exemplo de duas fases. Nada muda no formato `.crivo`, na API nem no banco. Detalhes em [Estúdio de jogo (2.4.0)](#estúdio-de-jogo-240).
+> **Versão 3.0.0 (Anterior):** dois motores novos no Estúdio de jogo. O **isométrico** traz mapas em 3D com alturas, rampas, 12 terrenos e câmera que gira, um editor com 12 ferramentas, três visualizações e gerador de terreno, **batalhas táticas** por turnos (ordem por velocidade, movimento e salto, alcance com altura, linha de visão, áreas, bônus de altura, de lado e de costas, estados, cinco IAs, largada e condições de vitória) e **exploração** com pulo, blocos e inimigos que levam à batalha. O **RPG em terceira pessoa** traz movimento na grade ou livre, o grupo em fila, encontros aleatórios por região ou inimigos visíveis, **batalhas ATB ou por turnos** na tela lateral ou no próprio mapa, técnicas em grupo, baús, lojas, pousadas, pontos de salvar e menu de campo. A **aba RPG** edita grupo, habilidades, itens, tropas, terrenos e regras da batalha, e o **Importar mídia** reconhece imagens, GIFs, vídeos e arquivos do Aseprite pelo conteúdo e os adapta em sprites, folhas, atores, tilesets, terrenos, fundos e cenas em vídeo. São nove comportamentos, 36 funções e dois jogos de exemplo novos. O `.crivojogo` passa para a versão 3; nada muda no formato `.crivo`, na API nem no banco. Detalhes em [Isométrico, RPG e mídia (3.0.0)](#isométrico-rpg-e-mídia-300).
 
 <p align="center">
   <img src="docs/images/tela-editor.png" alt="Editor com a poção de exemplo aberta, os menus da 2.1.0, a barra de abas, três camadas e a linha do tempo com quatro quadros">
@@ -77,6 +77,233 @@ O botão com o ícone de paleta, no canto superior direito ao lado do botão de 
 | **Nexo** | paleta original do Nexo | papel `#E8E8E8`, pó `#D9D1CE`, pedra `#BAB7B5`, malva `#AB9D9D`, tinta `#000000` | fundo `#000000`, superfície `#121111`, malva `#AB9D9D` |
 
 A escolha fica salva neste navegador (ou no app desktop) junto com as outras preferências. As paletas são variáveis CSS em `:root[data-palette]` no [`editor/static/editor/css/crivo.css`](editor/static/editor/css/crivo.css), e a lista do menu fica em `PALETTES` no [`editor/static/editor/js/main.js`](editor/static/editor/js/main.js). Funciona nas três maneiras de rodar.
+
+## Exemplos refeitos e gráfico retrô (3.1.0)
+
+<p align="center">
+  <img src="docs/images/tela-jogo-castelo.png" alt="A Noite do Castelo, Fase 2: Elisa no salão das velas, entre paredes de blocos escuros granulados e colunas de arenito iluminadas, com a armadura viva, velas, vitrais e o tapete vermelho">
+</p>
+
+<p align="center">
+  <img src="docs/images/tela-jogo-castelo-cripta.png" width="49%" alt="Fase 3, a cripta: escuridão de 72%, brasas caindo, um fantasma iluminado e o diálogo do Cavaleiro de pedra antes da luta">
+  <img src="docs/images/tela-jogo-castelo-editor.png" width="49%" alt="O salão das velas aberto no estúdio: a parede de fundo, as colunas, as escadas, os espinhos e os atores colocados">
+</p>
+
+<p align="center">
+  <img src="docs/images/tela-jogo-rpg-floresta.png" width="49%" alt="Campos do Leste em Lendas de Aurora: o grupo de três personagens altos na trilha da floresta de outono, copas vermelhas e laranja, penhascos claros, flores amarelas e um diabrete">
+  <img src="docs/images/tela-jogo-rpg-ct.png" width="49%" alt="Batalha no próprio mapa contra três diabretes, com o menu de comandos e as barras de tempo ativa">
+</p>
+
+A versão 3.1.0 refaz os três jogos de exemplo para que cada um seja uma aula completa do gênero que representa, com arte e mecânicas no nível dos clássicos que os inspiraram. Toda a arte e toda a música são **originais**, desenhadas do zero por código no próprio Crivo: só o gênero, as mecânicas, as proporções, a paleta e o clima lembram os jogos de referência. Nenhum personagem, nome, sprite, mapa ou melodia foi copiado.
+
+**Os três exemplos**
+
+| Exemplo | Gênero e referência | O que tem |
+|---|---|---|
+| *A Noite do Castelo* (`castelo.crivojogo`, novo) | Ação gótica de plataforma, no estilo dos clássicos de castelo assombrado dos anos 80 e 90 (como Castlevania) | Três fases (os portões na chuva com a lua ao fundo, o salão das velas e a cripta), a caçadora Elisa com **chicote de corrente** de longo alcance, **machado arremessado em arco** que gasta almas (Shift), velas que se apagam com o chicote e soltam almas, corações e gemas, esqueletos, morcegos, fantasmas que caçam com A\*, armaduras vivas, **gárgula de pedra alada** que voa e investe, plataformas móveis, espinhos, escadas, água animada em três quadros, altares de prata como ponto de controle, cronômetro de 300 segundos, câmera que aproxima antes do chefe e o **Cavaleiro de pedra**, um chefe com passos e ataques escritos em Crivo Script. Fundo de **blocos escuros granulados** e **colunas de arenito**, luz das velas, música própria em cada fase e scripts de exemplo em Crivo Script, Lua e C++ |
+| *Lendas de Aurora* (`aurora.crivojogo`, refeito) | RPG em terceira pessoa, no estilo de Final Fantasy I, II e III e de Chrono Trigger | Personagens de **16 × 32 px** (dois tiles de altura) com cinco penteados, capas, cachecóis, capuzes, chapéus, armaduras, escudos, cajados e arcos; a vila com loja, pousada, cristal de salvar, guarda, ancião, menina, fonte, cerca e jardim; os **Campos do Leste**, uma clareira numa **floresta de outono** com copas vermelhas e laranja de bordas recortadas, penhascos, trilha, flores, pedras e sombras na grama; **diabretes** que andam no mapa e atacam em bando, sem troca de tela; a caverna com batalha lateral ATB e fundo desenhado; **técnicas em dupla e em trio** (Espada de fogo, Corte cruzado, Flecha flamejante e Delta estelar); o chefe Rei gosma; e músicas de vila, campo, caverna, batalha e vitória |
+| *Crônicas da Colina* (`colina.crivojogo`, refeito) | Tático por turnos, no estilo de Final Fantasy Tactics, e exploração no estilo de Super Mario RPG | Quatro unidades que se reconhecem pela silhueta (Cavaleiro com elmo, escudo e capa, Maga negra com chapéu pontudo, Arqueira de capuz e a nova **Clériga**, com cura, vida, proteção e pressa), o chefe goblin Gruk, a batalha na ponte velha, terrenos com paleta terrosa, o bloco surpresa mais alto e músicas de exploração e de batalha |
+
+Os três estão em **Arquivo ▾ → Abrir o jogo de exemplo**, **Abrir exemplo isométrico** e **Abrir exemplo de RPG**, e em [`examples/`](examples). Abrir um deles e apertar F5 é a forma mais rápida de ver tudo o que o estúdio faz; cada ator, regra e script pode ser aberto e copiado para o seu jogo.
+
+**Gráfico por geração (8, 16, 32 e 64 bits)**
+
+<p align="center">
+  <img src="docs/images/tela-jogo-bits.png" alt="O mesmo trecho dos Campos do Leste em quatro estilos: 8 bits com a paleta do NES, 16 bits com 5 bits por canal, 32 bits com pontilhado e 64 bits suavizado">
+</p>
+
+Na aba **Jogo**, o campo **Gráfico das cenas isométricas e de RPG** escolhe a geração de console que o jogo imita, e cada cena isométrica ou de RPG pode escolher outra no próprio painel (**Como o jogo** segue a aba Jogo). O efeito vale para todo o mundo do jogo, depois do desenho e antes do placar e dos menus, então a interface continua legível.
+
+| Opção | Inspirado em | O que muda |
+|---|---|---|
+| Original | — | Sem efeito: as cores do jeito que foram desenhadas |
+| 8 bits | NES | Cada pixel vai para a cor mais próxima das 54 cores do NES (distância "redmean", com uma tabela de 32.768 entradas), em blocos de 2 × 2, como a resolução menor do console |
+| 16 bits | SNES | 5 bits por canal (32.768 cores), como o vídeo do Super Nintendo |
+| 32 bits | PlayStation | 5 bits por canal com o pontilhado de Bayer 4 × 4 do PlayStation, que desfaz as faixas dos degradês |
+| 64 bits | Nintendo 64 | Mistura cada pixel com os vizinhos e liga a suavização da tela, como o filtro de textura do Nintendo 64 |
+
+**Polígonos tremidos (estilo PS1)**
+
+<p align="center">
+  <img src="docs/images/tela-jogo-ps1.png" alt="Exploração isométrica com os polígonos tremidos no nível Forte e o gráfico de 32 bits: bordas dos terrenos levemente tortas, texturas deformadas e nítidas e o pontilhado do PlayStation">
+</p>
+
+Na aba **Jogo**, o campo **Polígonos tremidos (estilo PS1)** recria o visual dos jogos 3D do primeiro PlayStation, como os de skate do fim dos anos 90. A tela vira uma **malha de triângulos** presa ao mundo, cujos vértices são arredondados para a grade de pixels e tremem a cada quadro. As texturas são esticadas por **mapeamento afim**, sem correção de perspectiva, então ficam meio tortas, mas continuam **nítidas, sem suavização**. A câmera **balança e respira** de leve, como uma câmera 3D, e o tremor cresce quando ela anda e acalma quando ela para. Cada cena, de qualquer tipo, pode seguir o jogo ou escolher outra intensidade no painel de cena.
+
+| Intensidade | Malha | Tremor dos vértices | Balanço da câmera parada |
+|---|---|---|---|
+| Leve | Células de 32 px do jogo | Até 0,5 px, 10 vezes por segundo | Giro de até 0,2° e zoom de até 0,8% |
+| Médio | 24 px | Até 1,1 px, 12 vezes por segundo | Giro de até 0,5° e zoom de até 1,2% |
+| Forte | 16 px | Até 2 px, 15 vezes por segundo | Giro de até 0,8° e zoom de até 1,8% |
+
+Com a câmera andando, o tremor chega a quase o dobro e o giro também cresce. Combine com **32 bits** para o visual completo do PlayStation. O placar, os diálogos e os menus ficam fora do efeito. A malha é desenhada com `drawImage` e recorte por triângulo e roda a 60 quadros por segundo mesmo no nível Forte. Com o 64 bits ligado, os polígonos tremidos mantêm a tela sem suavização.
+
+**Detalhes técnicos**
+
+- O filtro fica em `js/core/game/retro.js` (`retroFilter`), uma função fechada como os outros módulos do motor: o estúdio e o jogo exportado usam o mesmo código. A página `.html` exportada só leva o filtro quando alguma cena é isométrica ou de RPG ou quando os polígonos tremidos estão ligados; um jogo de plataforma sem efeito continua do mesmo tamanho.
+- No `.crivojogo`, o jogo ganha `bits` (0, 8, 16, 32 ou 64) e `wobble` (0 a 3); as cenas isométricas e de RPG ganham `bits` em `iso` ou `rpg`, e qualquer cena ganha `wobble` (`null` segue o jogo). Valores inválidos voltam ao padrão ao abrir. Arquivos da 3.0.0 abrem sem mudança, e o formato continua na versão 3.
+- A arte dos exemplos é gerada por código em `js/core/game/sample-art.js` (o kit: lápis, retângulos, linhas, elipses com luz e sombra, contorno e folhas de tiles com semente fixa), `js/core/game/sample.js` (o castelo) e `js/core/game/sample-rpg-art.js` (personagens de 16 × 32 em três vistas e 15 quadros, monstros, tiles de 16 × 16 com autotile das copas, penhascos, trilhas, sombras e fundos de batalha). O resultado são sprites comuns do Crivo, que você abre, edita e reaproveita.
+- O GIF gravado com F6 agora amplia por arredondamento até perto de 480 px (um jogo de 256 px sai com 512 px, sem borrar).
+
+## Isométrico, RPG e mídia (3.0.0)
+
+<p align="center">
+  <img src="docs/images/tela-jogo-iso-batalha.png" alt="Batalha tática isométrica do exemplo Crônicas da Colina: a ordem dos turnos no topo, o alcance da Arqueira pintado nas células, a altura e o terreno da célula sob o cursor e o cartão da unidade">
+</p>
+
+<p align="center">
+  <img src="docs/images/tela-jogo-iso-explorar.png" width="49%" alt="Exploração isométrica: o herói entre colinas, um bloco com surpresa, a água e o muro de pedra, com corações e moedas no placar">
+  <img src="docs/images/tela-jogo-iso-editor.png" width="49%" alt="Editor isométrico no estúdio: ferramentas de esculpir no topo, o mapa em 3D no centro, a planta, os terrenos e os atores à direita">
+</p>
+
+A versão 3.0.0 dá ao Estúdio de jogo mais dois motores, além do de plataforma e ação. Cada cena escolhe o seu **tipo** na aba Cenas: **lateral ou de cima**, **isométrica** (tática por turnos no estilo Final Fantasy Tactics ou exploração com pulo e alturas no estilo Super Mario RPG) ou **RPG em terceira pessoa** (visão 3/4 no estilo Final Fantasy I, II e III e Chrono Trigger). Um jogo pode misturar os três, e o grupo, os itens e o ouro passam de uma cena para outra. Tudo continua personalizável sem código (comportamentos, eventos, regras e a aba RPG) e com código (36 funções novas nas três linguagens), e qualquer imagem, GIF ou vídeo entra no jogo pelo **Importar mídia**, que reconhece o arquivo e o adapta.
+
+Dois jogos de exemplo novos, em **Arquivo ▾ → Abrir exemplo isométrico** e **Abrir exemplo de RPG** e em [`examples/`](examples): *Crônicas da Colina* (`colina.crivojogo`), com exploração isométrica, blocos com surpresa e uma batalha tática na ponte, e *Lendas de Aurora* (`aurora.crivojogo`), com vila, loja, pousada, baús, campo com encontros e um chefe na caverna.
+
+**Mapas isométricos**
+
+| Recurso | O que faz |
+|---|---|
+| Projeção | 2:1, com a largura do losango (8 a 128 px) e a altura de um nível configuráveis, mapas de até 64 × 64 células e alturas de 0 a 31 |
+| Rampas | Plano ou subindo para o norte, leste, sul ou oeste; as unidades e o herói sobem por elas sem pular |
+| Terrenos | 12 prontos (grama, terra, pedra, areia, água, lava, neve, madeira, telhado, caminho, muro e flores), cada um com cor do topo e da lateral, padrão de pixel art (água e lava animadas), custo de movimento, bônus de esquiva, água e dano por turno; dá para criar mais na aba RPG ou importar desenhos prontos |
+| Câmera | Gira de 90 em 90° (Q e E, no jogo e no editor), contorno nas bordas das células, **raio X** para ver quem está atrás das paredes, cor do céu, escuridão e zoom |
+| Profundidade | Blocos, rampas, atores e efeitos ordenados por profundidade a cada quadro, e o clique e o cursor acertam a célula de cima mesmo quando uma parede esconde a de trás |
+
+**Editor isométrico**
+
+| Ferramenta | Atalho | O que faz |
+|---|---|---|
+| Elevar e rebaixar | `R` e `F` | Sobe ou desce as células sob o pincel (de 1 a 7 células); arrastar continua esculpindo |
+| Nivelar e suavizar | `N` e `H` | Deixa as células na altura escolhida ou tira os degraus bruscos |
+| Pintar e balde | `B` e `G` | Troca o terreno das células sob o pincel ou de toda a área ligada |
+| Rampa | `M` | Arraste na direção da subida |
+| Conta-gotas | `I` | Pega a altura e o terreno de uma célula |
+| Colocar e mover ator | `A` e `V` | Coloca atores com direção, equipe e altura extra; `Delete` tira |
+| Chegada e largada | `K` e `D` | Marca a célula da vitória "chegar à célula" e a zona onde o grupo começa a batalha |
+
+Três **visualizações** (isométrica, mapa de altura e planta de cima), números de altura, **corte acima de uma altura** (para editar por dentro de um morro), o **perfil de altura** da linha sob o mouse, a **planta** num minimapa, o alcance da unidade escolhida desenhado no mapa, **Gerar terreno…** com oito modelos (colinas suaves, ilha, planalto com escadas, vale com rio, arena de castelo, escadaria, cânion e plano), altura máxima, água e semente, e **Rampas automáticas**, que coloca rampas onde o terreno sobe um nível só. Cada traço é um passo no desfazer (Ctrl+Z).
+
+**Batalha tática (estilo Final Fantasy Tactics)**
+
+- **Ordem dos turnos** por velocidade (CT), mostrada no topo com os retratos; Pressa e Lentidão mudam a fila.
+- **Fase de largada:** o grupo começa na zona marcada; Z escolhe e troca as unidades de lugar e Tab começa a batalha.
+- **Menu do turno:** Mover, Agir, Esperar e Estado. Mover mostra as células alcançáveis pelo custo dos terrenos e pelo **salto** (níveis que a unidade sobe); Agir lista as habilidades com o custo de MP; no fim, a unidade escolhe para onde olhar.
+- **Alcance e área:** distância mínima e máxima, tolerância de altura, **linha de visão** para os ataques de longe e áreas em losango, quadrado, cruz, linha ou todos os inimigos.
+- **Posição conta:** atacar de cima soma 10% por nível, de lado 25% e **pelas costas 50%**, com a prévia do dano e da chance de acerto antes de confirmar.
+- **Regras do combate:** críticos, esquiva, oito elementos com fraquezas e resistências por unidade, dez estados (veneno, regeneração, sono, pressa, lentidão, proteção, escudo mágico, parada, cegueira e curar), bônus de esquiva do terreno e dano da lava por turno.
+- **Inteligência artificial:** agressiva (ataca o mais fraco), defensiva, suporte (cura e protege), parada e fujona; aliados controlados pela IA também entram na luta.
+- **Fim da batalha:** vitória por derrotar todos, derrotar o líder, sobreviver N turnos ou chegar à célula marcada, e derrota por perder todos ou o líder; experiência, subida de nível, ouro e itens deixados pelos inimigos.
+
+**Exploração isométrica (estilo Super Mario RPG)**
+
+O **Herói isométrico** anda em oito direções (relativas à tela ou às diagonais da grade), corre com Shift, pula de nível em nível com Z, sobe rampas, cai das beiradas, anda mais devagar na água e toma dano na lava. **Blocos isométricos** (no chão ou no ar, com a altura extra do ator colocado) dão pontos e podem soltar um ator em cima (uma moeda, um item, um inimigo) quando o herói bate neles pulando por baixo, como os blocos do Super Mario RPG. **Inimigos de mapa** perseguem o herói e começam uma batalha tática (numa cena isométrica) ou de RPG (com uma tropa); depois da vitória, o jogo volta ao mesmo ponto do mapa e o inimigo não aparece de novo.
+
+<p align="center">
+  <img src="docs/images/tela-jogo-rpg-campo.png" width="49%" alt="Vila de Aurora em RPG de terceira pessoa: o grupo de três heróis em fila, casas, o baú, o cristal de salvar e a dica dos controles">
+  <img src="docs/images/tela-jogo-rpg-menu.png" width="49%" alt="Menu de campo do RPG no estilo Final Fantasy: o grupo com HP, MP e nível, as opções Itens, Técnicas, Estado, Salvar e Fechar, o ouro e os passos">
+</p>
+
+<p align="center">
+  <img src="docs/images/tela-jogo-rpg-batalha.png" width="49%" alt="Batalha clássica na caverna, na tela lateral: a gosma e o morcego à esquerda, o grupo à direita, o menu de comandos e as barras de tempo ativa">
+  <img src="docs/images/tela-jogo-rpg-ct.png" width="49%" alt="Batalha no próprio mapa, no estilo Chrono Trigger: os diabretes e o grupo na trilha do campo, o menu de comandos e as barras ATB">
+</p>
+
+**RPG em terceira pessoa (estilo Final Fantasy I, II, III e Chrono Trigger)**
+
+| Recurso | O que faz |
+|---|---|
+| Movimento | **Passo a passo na grade** (FF I, II e III) ou **livre em oito direções** (Chrono Trigger), por cena, e cada herói pode seguir a cena ou forçar um dos dois; Shift corre |
+| Grupo | Os membros seguem o líder em fila pelo caminho que ele fez; quem entra e sai do grupo muda na hora, por regra ou por código |
+| Encontros | **Aleatórios**, por região: pinte até oito regiões na cena (`J`), escolha as tropas de cada uma e a frequência em passos; ou **visíveis**, com inimigos que vagueiam e perseguem o grupo |
+| Batalha | **Tela lateral** (FF, com fundo de sprite ou cor) ou **no próprio mapa, sem troca de tela** (Chrono Trigger); **barra de tempo ativa (ATB)** em modo espera ou ativo, ou **por turnos** com ordem por velocidade; comandos Atacar, Técnicas, Itens, Defender e Fugir |
+| Técnicas em grupo | Uma habilidade pode pedir dois ou três membros (como as técnicas duplas e triplas do Chrono Trigger) e só fica disponível quando todos estão prontos |
+| Vila e campo | **Baús** que lembram que foram abertos, **lojas** (comprar e vender), **pousadas** (descansar por um preço), **pontos de salvar** (recuperam o grupo e salvam), personagens que falam e o **menu de campo** (Tab ou I: Itens, Técnicas, Estado, Salvar e Fechar) |
+| Progresso | Experiência, subida de nível com os atributos crescendo, ouro, itens deixados, salvar e carregar com o grupo inteiro |
+
+**Aba RPG**
+
+<p align="center">
+  <img src="docs/images/tela-jogo-rpg-aba.png" width="49%" alt="Aba RPG com a habilidade Fogo aberta: tipo, elemento, poder, custo de MP, alvo, alcance com o desenho da área, estado, partículas, cor e som">
+  <img src="docs/images/tela-jogo-midia.png" width="49%" alt="Janela Importar mídia com um GIF animado: prévia, usar como sprite, tamanho máximo, redimensionar como pixel art, cores, fundo transparente automático e o tamanho estimado">
+</p>
+
+| Seção | O que guarda |
+|---|---|
+| Grupo | Quem luta (na ordem), ouro inicial e itens iniciais |
+| Habilidades | 15 prontas e editáveis (Atacar, Fogo, Gelo, Raio, Cura, Vida, Veneno, Proteção, Pressa, Sono, Flecha, Golpe giratório, Drenar, Espada de fogo e Fogo total): tipo (golpe, magia, cura, reviver, estado ou drenar), elemento, poder, custo de MP, golpes, alvo, alcance e área com o desenho do alcance, tolerância de altura, estado e chance, partículas, cor, som e os participantes da técnica em grupo |
+| Itens | Sete tipos (vida, magia, reviver, curar estados, dano, estado bom e item-chave), com poder, preço e efeito |
+| Tropas | Grupos de inimigos para os encontros e para os inimigos de mapa |
+| Terrenos | Nome, cores, padrão, custo, bônus de esquiva, água, dano por turno e um desenho próprio, se quiser |
+| Batalha | Sistema (ATB ou turnos), modo da ATB, velocidade, fugir, multiplicadores de experiência e ouro, nível máximo, bônus de altura e de posição, crítico, variação do dano, ordem dos turnos, grade, prévia do dano, direção automática e as músicas de batalha e de vitória |
+
+**Atores, regras e código**
+
+| Recurso | O que entrou |
+|---|---|
+| Comportamentos novos | **Unidade de RPG** (classe, nível, HP, MP, ataque, defesa, magia, resistência, velocidade, movimento, salto, esquiva, crítico, habilidades, IA, líder, experiência, ouro, item deixado, fraqueza e resistência), **herói isométrico**, **bloco isométrico**, **herói de RPG**, **inimigo de mapa**, **baú**, **loja**, **pousada** e **ponto de salvar**, com as animações de batalha (atacar, magia, machucado, caído, vitória e defender) |
+| Eventos novos | Começo do turno e Fim do turno, no próprio ator |
+| Gatilhos novos | Quando uma batalha começar, vencer, perder, começar o turno de um ator, uma unidade cair, alguém subir de nível e houver um encontro |
+| Ações novas | Começar batalha (tropa ou cena tática), encerrar a batalha, girar a câmera isométrica, mudar a altura de uma célula, dar item, somar ouro, entrar e sair do grupo, recuperar o grupo, dar experiência e tocar vídeo ou animação em tela cheia |
+| Funções novas | `iso_height`, `iso_set_height`, `iso_terrain`, `iso_set_terrain`, `iso_cell_x`, `iso_cell_y`, `iso_z`, `iso_rotation`, `iso_rotate`, `iso_jump`, `iso_path_length`, `iso_line_of_sight`, `battle_active_unit`, `battle_round`, `battle_end`, `unit_get`, `unit_set`, `unit_status`, `unit_team`, `gold`, `gold_add`, `item_add`, `item_remove`, `item_count`, `party_size`, `party_add`, `party_remove`, `party_heal`, `member_get`, `member_set`, `exp_add`, `battle_start`, `battle_active`, `encounter_rate`, `menu_open` e `steps`, nas três linguagens e no `ajuda` do terminal |
+
+```lua
+function recompensa_da_ponte()
+  gold_add(50)
+  item_add("Pena da fênix", 1)
+  if party_size() < 3 then party_add("Brisa") end
+  iso_set_height(6, 5, iso_height(6, 5) + 1)
+end
+```
+
+**Importar mídia**
+
+**Importar mídia (imagem, GIF, vídeo, Aseprite)…** (na aba Sprites, no menu Arquivo, nos botões das abas Atores, Tiles e Cenas, ou arrastando o arquivo para cima do estúdio) lê o começo do arquivo e reconhece o tipo **pelo conteúdo**, não pela extensão: PNG, PNG animado (APNG), GIF animado (com um decodificador próprio, transparência e o tempo de cada quadro), JPEG, WebP (também animado), BMP, ICO, AVIF, SVG, vídeos MP4, MOV, WebM, MKV e OGG, arquivos do Aseprite (`.ase`, `.aseprite`) e projetos do Crivo (`.crivo` e `.crivojogo`, que pergunta antes de trocar o jogo). Formatos que o navegador não decodifica, como AVI e HEIC, são reconhecidos e o Crivo diz para qual converter.
+
+| Usar como | O que vira |
+|---|---|
+| Sprite | Um sprite com todos os quadros e a tag de animação |
+| Folha de sprites | A imagem fatiada em quadros pelo tamanho ou pela quantidade de colunas e linhas, pulando os quadros vazios |
+| Sprite e ator pronto | O sprite e um ator com o comportamento escolhido e as animações ligadas |
+| Tileset | A imagem fatiada em tiles do tamanho do jogo |
+| Terrenos isométricos | Cada pedaço vira o desenho do topo de um terreno novo |
+| Paisagem de fundo e fundo de batalha | A imagem ajustada à tela, ligada à cena |
+| Vídeo ou cena animada (cutscene) | Os quadros do vídeo (trecho, quadros por segundo e duração escolhidos) num sprite e uma regra que toca a cena em tela cheia; Z ou X pulam |
+
+A janela ajusta o resultado antes de importar, com **prévia animada** e o tamanho estimado: tamanho máximo, redimensionar como **pixel art** (vizinho mais próximo) ou suave (média da área), reduzir para 256, 64, 32, 16, 8 ou 4 cores (corte mediano), **fundo transparente** automático (cor dos cantos) ou por uma cor escolhida, com tolerância, cortar as bordas vazias, usar um quadro a cada N e mudar a velocidade. Os limites protegem o navegador: lado até 2048 px, 360 quadros e 48 milhões de pixels, conferidos já na leitura (um GIF, uma animação ou um vídeo que passe disso é lido só até o limite, e um quadro de GIF com tamanho impossível é recusado). A CSP do editor ganhou `media-src blob:` só para ler os vídeos escolhidos pelo usuário.
+
+**Controles novos**
+
+| Tecla | Isométrico | RPG |
+|---|---|---|
+| Setas | Andam (exploração) ou movem o cursor (batalha) | Andam ou escolhem no menu |
+| Z ou Espaço | Pula ou confirma | Confirma nos menus e na batalha |
+| X | Abre baús, fala ou volta | Fala, abre baús e volta nos menus |
+| Shift ou L | Corre; na batalha, acelera os turnos dos inimigos | Corre |
+| Q e E | Giram a câmera | — |
+| Tab ou I | Começa a batalha depois da largada | Abre o menu de campo |
+
+No celular, o jogo exportado ganhou os botões de menu e de girar a câmera; no gamepad, LB e LT giram a câmera e Select abre o menu.
+
+**Exportação e formato:** o `.html` exportado leva os motores isométrico e de RPG só quando alguma cena usa esses tipos (um jogo só de plataforma continua do mesmo tamanho). O `.crivojogo` passa para a versão 3, com o tipo da cena (`view`), os dados `iso` e `rpg` das cenas, a direção, a equipe e a altura dos atores colocados (`face`, `team`, `lift`) e o `rpg` do jogo (habilidades, itens, terrenos, tropas, grupo, ouro, inventário e regras da batalha). Jogos da versão 2 abrem normalmente; tudo o que chega é validado e cortado aos limites. Nada muda no formato `.crivo`, na API nem no banco de dados.
+
+### Como fazer sua primeira batalha tática
+
+1. **Crie a cena:** na aba **Cenas**, **Nova** e, em **Tipo de cena**, **Isométrica**; em **Modo**, **Batalha tática por turnos**.
+2. **Esculpa o mapa:** use **Gerar terreno…** (por exemplo, Planalto com escadas) ou as ferramentas Elevar (`R`), Pintar terreno (`B`) e Rampa (`M`); **Rampas automáticas** liga os degraus de um nível.
+3. **Monte as unidades:** na aba **Atores**, crie atores com o comportamento **Unidade de RPG**, escolha a equipe (Jogador ou Inimigo), os atributos, as habilidades (separadas por vírgula) e a IA dos inimigos; marque um inimigo como **líder** se a vitória for "derrotar o líder".
+4. **Coloque tudo:** com Colocar ator (`A`), ponha as unidades no mapa e, com Zona de largada (`D`), marque onde o grupo pode começar.
+5. **Escolha as regras:** na cena, a condição de vitória e de derrota; na aba **RPG → Batalha**, os bônus de altura e de posição e a prévia do dano.
+6. **Teste:** F5. Posicione o grupo, aperte Tab e jogue; F3 mostra a depuração e F4 abre o terminal (`unit_get(battle_active_unit(), "hp")`).
+
+### Como fazer seu primeiro RPG
+
+1. **Crie a cena:** **Nova**, **Tipo de cena → RPG em terceira pessoa** e o movimento (grade ou livre); pinte o mapa com os tiles, como numa cena lateral.
+2. **Monte o grupo:** crie os heróis com o comportamento **Unidade de RPG** e um ator **Herói de RPG** para andar no mapa; na aba **RPG → Grupo**, escolha quem luta e os itens iniciais.
+3. **Crie os inimigos e as tropas:** unidades da equipe Inimigo e, em **RPG → Tropas**, os grupos que aparecem juntos.
+4. **Ligue os encontros:** na cena, a frequência e as regiões (`J`) com as tropas de cada uma, ou coloque **inimigos de mapa** com uma tropa; escolha o estilo da batalha (tela lateral ou no mapa) e o fundo.
+5. **Dê vida à vila:** baú, loja, pousada, ponto de salvar e personagens que falam são comportamentos prontos.
+6. **Teste:** F5, ande, abra o menu com Tab e entre numa batalha; **Importar mídia** traz o retrato, o fundo ou a abertura em vídeo que faltar.
 
 ## Motor profissional e pixel art (2.5.0)
 
@@ -201,7 +428,7 @@ Todos respeitam a seleção (só mudam o que está dentro dela) e são um passo 
   <img src="docs/images/tela-jogo-regras.png" width="49%" alt="Aba Regras com as variáveis pontos e vidas e as regras do jogo de exemplo">
 </p>
 
-O **Estúdio de jogo** transforma as pixel arts do Crivo em jogos 2D que rodam no navegador, sem escrever código. Ele tem menu próprio na barra, **Jogo** (entre **Caderno** e **Ajuda**), e abre por cima do editor com **Jogo → Abrir o estúdio de jogo…** (F9). Na primeira vez, ele já vem com um jogo de exemplo completo, *Gotinha e as moedas*: duas fases, moedas, gosmas, morcegos, coração, faíscas, sons e música, para jogar com F5 e estudar como foi feito.
+O **Estúdio de jogo** transforma as pixel arts do Crivo em jogos 2D que rodam no navegador, sem escrever código. Ele tem menu próprio na barra, **Jogo** (entre **Caderno** e **Ajuda**), e abre por cima do editor com **Jogo → Abrir o estúdio de jogo…** (F9). Na primeira vez, ele já vem com um jogo de exemplo completo, *A Noite do Castelo* (refeito na 3.1.0): três fases de ação gótica com chicote, machado, velas, inimigos, chefe, sons e música, para jogar com F5 e estudar como foi feito.
 
 | Aba | O que faz |
 |---|---|
@@ -232,7 +459,7 @@ O **Estúdio de jogo** transforma as pixel arts do Crivo em jogos 2D que rodam n
 - **Música:** cada cena pode ter uma melodia escrita em texto, como `140: C5 E5 G5 C6*2 - G5` (andamento, notas de C0 a B8 com `#` e `b`, `-` para pausa e `*2` para dobrar a duração; `triangular:` depois do andamento troca a onda), que toca em loop.
 - **Testar:** **Testar** (F5 no estúdio, ou **Jogo → Testar o jogo**, Shift+F9, no editor) roda o jogo a partir da cena aberta, por cima do estúdio; Esc volta.
 - **Exportar jogo:** gera um único arquivo `.html` com o jogo inteiro, que abre em qualquer navegador, sem servidor nem internet, com tela de título, pausa, som, controle (gamepad) e botões de toque no celular. A página leva a própria Content-Security-Policy, com o script conferido por hash SHA-256 e sem acesso à rede. **Exportar dados do jogo (JSON)** entrega as cenas, os atores e os sprites (em RLE, como no `.crivo`) para usar em outro motor.
-- **Arquivo `.crivojogo`:** **Arquivo ▾ → Salvar arquivo .crivojogo…** guarda o jogo inteiro num JSON, com os sprites dentro, e **Abrir arquivo .crivojogo…** abre de novo (tudo o que chega é validado). Enquanto você edita, o jogo fica guardado no navegador, com desfazer e refazer (Ctrl+Z e Ctrl+Y) de até 120 passos. A pasta [`examples/`](examples) traz o jogo de exemplo (`gotinha.crivojogo`).
+- **Arquivo `.crivojogo`:** **Arquivo ▾ → Salvar arquivo .crivojogo…** guarda o jogo inteiro num JSON, com os sprites dentro, e **Abrir arquivo .crivojogo…** abre de novo (tudo o que chega é validado). Enquanto você edita, o jogo fica guardado no navegador, com desfazer e refazer (Ctrl+Z e Ctrl+Y) de até 120 passos. A pasta [`examples/`](examples) traz o jogo de exemplo (`castelo.crivojogo`).
 
 ### Como fazer seu primeiro jogo
 
@@ -511,9 +738,9 @@ flowchart LR
 
 | Parte | Linguagem | Responsabilidade |
 |---|---|---|
-| `editor/static/editor/js/core` | JavaScript | Núcleo sem DOM: cores e OKLCH, geometria (Bresenham, elipse, curvas, polígonos, pincel, simetria, pixel perfect), flood fill, pontilhado de Bayer e degradês, seleção com máscara, filtros e ajustes, modos de mistura (`blend.js`), modos de cor (`colormode.js`), ferramentas de paleta, pincel personalizado (`brush.js`), transformação com RotSprite (`transform.js`), tilemaps (`tilemap.js`), tags e reprodução (`animation.js`), codificadores GIF, APNG (`apng.js`), ZIP (`zip.js`) e zlib (`zlib.js`), leitor e gravador `.ase` (`ase-file.js`), RLE, documento, histórico, formato `.crivo`, exportação e paletas; na 2.4.0, o motor de jogo em `game/` (física, comportamentos, regras, sons de 8 bits, formato `.crivojogo`, jogo de exemplo e a página `.html` exportada); na 2.5.0, o motor ganhou escadas, água, plataformas móveis, A*, raios, tweens, sinais, diálogos, luz, clima, câmera, salvar o progresso, desenho e grade espacial, e `pixelart.js` traz Scale2x/3x, sel-out, sombras, limpeza, redução de cores e rampas com desvio de matiz |
+| `editor/static/editor/js/core` | JavaScript | Núcleo sem DOM: cores e OKLCH, geometria (Bresenham, elipse, curvas, polígonos, pincel, simetria, pixel perfect), flood fill, pontilhado de Bayer e degradês, seleção com máscara, filtros e ajustes, modos de mistura (`blend.js`), modos de cor (`colormode.js`), ferramentas de paleta, pincel personalizado (`brush.js`), transformação com RotSprite (`transform.js`), tilemaps (`tilemap.js`), tags e reprodução (`animation.js`), codificadores GIF, APNG (`apng.js`), ZIP (`zip.js`) e zlib (`zlib.js`), leitor e gravador `.ase` (`ase-file.js`), RLE, documento, histórico, formato `.crivo`, exportação e paletas; na 2.4.0, o motor de jogo em `game/` (física, comportamentos, regras, sons de 8 bits, formato `.crivojogo`, jogo de exemplo e a página `.html` exportada); na 2.5.0, o motor ganhou escadas, água, plataformas móveis, A*, raios, tweens, sinais, diálogos, luz, clima, câmera, salvar o progresso, desenho e grade espacial, e `pixelart.js` traz Scale2x/3x, sel-out, sombras, limpeza, redução de cores e rampas com desvio de matiz; na 3.0.0, `game/rpg-data.js` (tipos de cena, terrenos, habilidades, itens, estados e validação), `game/rpg.js` (atributos, dano, acerto, estados, ordem dos turnos e experiência), `game/iso.js` (mapas isométricos, projeção, alcance, linha de visão, áreas, batalha tática, IA e exploração com pulo), `game/jrpg.js` (RPG em terceira pessoa, grupo, encontros, menus, lojas e batalhas ATB e por turnos), `game/iso-gen.js` (gerador de terrenos e rampas), `game/sample-rpg.js` (os dois exemplos novos) e `media.js`; na 3.1.0, `game/retro.js` (gráfico de 8, 16, 32 e 64 bits e polígonos tremidos), `game/sample-art.js` (kit de desenho dos exemplos) e `game/sample-rpg-art.js` (personagens, monstros, tiles e fundos dos exemplos de RPG) (detecção pelo conteúdo, GIF, redimensionar, reduzir cores, chave de cor e fatiar) |
 | `editor/static/editor/js/features` | JavaScript | Recursos da 2.1.0 que se ligam ao editor pelo ponto de extensão `install(app)` do `main.js`: `layers.js` (menus Camada e Quadro), `selection.js` (menu Seleção), `color.js` (menu Cor) e `files.js` (abrir, abas, exportações novas); na 2.3.0, `sketchbook.js` (menu Caderno); na 2.4.0, `game.js` (menu Jogo); na 2.5.0, `pixelart.js` (comandos novos do menu Imagem) |
-| `editor/static/editor/js/ui` | JavaScript | Visor em canvas, ferramentas, painéis, diálogos, armazenamento e atalhos; na 2.1.0, também `layer-dialogs.js` (propriedades de camada e quadro, tags, slices, papel cebola), `palette-editor.js`, `color-picker.js`, `adjustments.js`, `tabs.js` e `minimap.js` (pré-visualização); na 2.2.0, `save-file.js` (janela Salvar como) e `tutorial.js` (tutorial rápido); na 2.4.0, `game-studio.js` (Estúdio de jogo) e `game-player.js` (a tela do jogo, a mesma do `.html` exportado) |
+| `editor/static/editor/js/ui` | JavaScript | Visor em canvas, ferramentas, painéis, diálogos, armazenamento e atalhos; na 2.1.0, também `layer-dialogs.js` (propriedades de camada e quadro, tags, slices, papel cebola), `palette-editor.js`, `color-picker.js`, `adjustments.js`, `tabs.js` e `minimap.js` (pré-visualização); na 2.2.0, `save-file.js` (janela Salvar como) e `tutorial.js` (tutorial rápido); na 2.4.0, `game-studio.js` (Estúdio de jogo) e `game-player.js` (a tela do jogo, a mesma do `.html` exportado); na 3.0.0, `iso-editor.js` (editor isométrico), `iso-render.js` e `rpg-render.js` (desenho dos mapas, das batalhas e dos menus, também no jogo exportado), `rpg-tab.js` (aba RPG), `media-import.js` (Importar mídia) e `studio-kit.js` (campos comuns do estúdio) |
 | `Crivo.exe` e `desktop/` | Go | App desktop para Windows, gerado por `scripts/build-desktop.js`: janela própria com o WebView2, maximizada (F11 alterna a tela cheia), com o `Crivo.html` embutido, atalho no menu Iniciar e a janela Salvar como nativa do Windows (`save_windows.go`) |
 | `Crivo.html` | HTML + JavaScript | O editor inteiro num arquivo só, gerado por `scripts/build-portable.js`: abre direto do disco, sem servidor nem backend |
 | `editor/` | Python (Django) | API REST, validação (inclusive dos campos da 2.1.0), versões dos projetos, paletas, exportação pelo servidor (dados e PNG, com grupos e os modos de mistura de `editor/blend.py`), cabeçalhos de segurança e limite de escritas |
@@ -739,7 +966,7 @@ A 2.1.0 continua gravando a versão 2, só com **chaves opcionais** novas, que l
 
 Assim, um `.crivo` da 2.1.0 aberto num Crivo 2.0 mostra os mesmos pixels (sem grupos, modos e tags), e um arquivo da 2.0 abre e salva igual na 2.1.0.
 
-A pasta [`examples/`](examples) tem quatro projetos para abrir e estudar: uma poção com o líquido animado (`potion.crivo`), um coração batendo (`heart.crivo`), uma gosma na paleta do Game Boy (`game-boy-slime.crivo`) e um nascer do sol com grupo, modos de mistura, camada de referência, tag e slice (`blend-modes.crivo`, novo na 2.1.0).
+A pasta [`examples/`](examples) tem quatro projetos para abrir e estudar: uma poção com o líquido animado (`potion.crivo`), um coração batendo (`heart.crivo`), uma gosma na paleta do Game Boy (`game-boy-slime.crivo`) e um nascer do sol com grupo, modos de mistura, camada de referência, tag e slice (`blend-modes.crivo`, novo na 2.1.0). Ela também guarda os três jogos de exemplo do Estúdio de jogo, para abrir com **Arquivo ▾ → Abrir arquivo .crivojogo…**: *A Noite do Castelo* (`castelo.crivojogo`, plataforma, novo na 3.1.0), *Crônicas da Colina* (`colina.crivojogo`, isométrico, novo na 3.0.0 e refeito na 3.1.0) e *Lendas de Aurora* (`aurora.crivojogo`, RPG, novo na 3.0.0 e refeito na 3.1.0).
 
 ## Configuração
 
@@ -799,10 +1026,10 @@ Alterar o código-fonte, criar versões modificadas ou reaproveitar partes do c�
 ## Desenvolvimento e testes
 
 ```bash
-npm test                                   # 170 testes do núcleo em JavaScript (Node 20+)
+npm test                                   # 197 testes do núcleo em JavaScript (Node 20+)
 python manage.py test editor               # 72 testes da API Django (funcionamento, segurança, migrações e recursos da 2.1.0)
 bash tools/java/test.sh                    # 36 testes da ferramenta em Java
-python -m unittest discover -s tests/e2e   # 62 testes ponta a ponta no Chromium (Playwright): 30 com o Django e 32 no Crivo.html
+python -m unittest discover -s tests/e2e   # 68 testes ponta a ponta no Chromium (Playwright): 33 com o Django e 35 no Crivo.html
 npm run portable                           # gera o Crivo.html de novo a partir do código do editor
 npm run desktop                            # gera o Crivo.exe (precisa do Go); -- --check só confere
 ruff check .                               # estilo, bugs prováveis e regras de segurança no Python
@@ -817,15 +1044,15 @@ O `Crivo.exe` é gerado por `scripts/build-desktop.js`, que copia o `Crivo.html`
 
 ## Qualidade e segurança
 
-Resultado da rodada de testes da versão 2.5.0: **304 testes do núcleo, da API e da interface**, e nenhum problema apontado pelas ferramentas de análise; a ferramenta em Java passa nos seus 36 testes. Um teste ponta a ponta antigo, a migração das preferências da 1.x no `Crivo.html` aberto do disco, falha às vezes também na 2.4.0: o Chromium perde o `localStorage` de páginas `file://` recarregadas logo depois de gravar, e nada mudou nesse código. Na versão 1.1.0, uma revisão de código independente apontou 10 problemas (entre eles, desfazer durante um arraste embaralhava o histórico, a colagem furava o fundo ao ser movida e a classe Java de sprites médios não compilava); todos foram corrigidos e ganharam testes.
+Resultado da rodada de testes da versão 3.0.0: **337 testes do núcleo, da API e da interface**, e nenhum problema apontado pelas ferramentas de análise; a ferramenta em Java passa nos seus 36 testes. Um teste ponta a ponta antigo, a migração das preferências da 1.x no `Crivo.html` aberto do disco, falha às vezes desde a 2.4.0: o Chromium perde o `localStorage` de páginas `file://` recarregadas logo depois de gravar, e nada mudou nesse código. Na versão 1.1.0, uma revisão de código independente apontou 10 problemas (entre eles, desfazer durante um arraste embaralhava o histórico, a colagem furava o fundo ao ser movida e a classe Java de sprites médios não compilava); todos foram corrigidos e ganharam testes.
 
 | Verificação | O que cobre | Resultado |
 |---|---|---|
-| Núcleo JavaScript (170) | Cores, geometria, flood fill, RLE, histórico, formato, exportação (inclusive Java compacta e C com muitas cores), pontilhado, degradês, pixel perfect, seleção, aparar, ladrilho, contorno, filtros e GIF (LZW de ida e volta); na 2.1.0, grupos, modos de mistura, tags, cels vinculados, tilemaps, slices, seleções com máscara, ferramentas novas, modos de tinta, pincel, transformação, modos de cor, ajustes, paleta, `.ase` de ida e volta, APNG, ZIP e o JSON hash e array da sprite sheet; na 2.3.0, paginação, leque das folhas, legenda das páginas, durações dos quadros, detecção de página em branco e leitura do nome e da foto de capa do Caderno; na 2.4.0, o motor de jogo: leitura do RLE igual à do editor, sprites, tags e tilesets, validação do `.crivojogo`, física de plataforma e de visão de cima, plataformas de mão única, itens, perigos, buracos e vidas, pisão nos inimigos, saídas e vitória, regras, objetos com eventos (criar, alarmes, passo com condições, teclas, colisão com herança do pai, destruir, saiu da cena e fim da animação), tiros, animações, as linguagens (Crivo Script, C++ adaptado e Lua: laços, funções, listas, tipos do C++, tabelas do Lua, chamadas entre as três, erros com a linha, limite de passos, terminal) e o código nos eventos, nas instâncias e nos scripts, sintetizador de 8 bits, melodias e a CSP com hash da página exportada; na 2.5.0, escadas, água, gelo e molas, pulo na parede e investida, plataformas móveis, molas e pontos de controle com volta ao morrer, diálogos com páginas e sinais, tweens e curvas, A* e raios, torres com linha de visão, áreas de gatilho, emissores de partículas, geradores de atores, a ação esperar, cenas persistentes, vibração do controle, barras de vida, números de dano, salvar e carregar, mapas e tabelas nas três linguagens, eventos de desenho, câmera, câmera lenta, hitstop, efeitos, luz, clima, grade espacial, mouse, tiles animados, a Fase 3 do exemplo e os comandos de pixel art (Scale2x, Scale3x, Scale4x, contornos, sombra, sombreamento, limpeza, redução de cores, mapa de degradê e rampa com desvio de matiz) | 170 de 170 |
+| Núcleo JavaScript (202) | Cores, geometria, flood fill, RLE, histórico, formato, exportação (inclusive Java compacta e C com muitas cores), pontilhado, degradês, pixel perfect, seleção, aparar, ladrilho, contorno, filtros e GIF (LZW de ida e volta); na 2.1.0, grupos, modos de mistura, tags, cels vinculados, tilemaps, slices, seleções com máscara, ferramentas novas, modos de tinta, pincel, transformação, modos de cor, ajustes, paleta, `.ase` de ida e volta, APNG, ZIP e o JSON hash e array da sprite sheet; na 2.3.0, paginação, leque das folhas, legenda das páginas, durações dos quadros, detecção de página em branco e leitura do nome e da foto de capa do Caderno; na 2.4.0, o motor de jogo: leitura do RLE igual à do editor, sprites, tags e tilesets, validação do `.crivojogo`, física de plataforma e de visão de cima, plataformas de mão única, itens, perigos, buracos e vidas, pisão nos inimigos, saídas e vitória, regras, objetos com eventos (criar, alarmes, passo com condições, teclas, colisão com herança do pai, destruir, saiu da cena e fim da animação), tiros, animações, as linguagens (Crivo Script, C++ adaptado e Lua: laços, funções, listas, tipos do C++, tabelas do Lua, chamadas entre as três, erros com a linha, limite de passos, terminal) e o código nos eventos, nas instâncias e nos scripts, sintetizador de 8 bits, melodias e a CSP com hash da página exportada; na 2.5.0, escadas, água, gelo e molas, pulo na parede e investida, plataformas móveis, molas e pontos de controle com volta ao morrer, diálogos com páginas e sinais, tweens e curvas, A* e raios, torres com linha de visão, áreas de gatilho, emissores de partículas, geradores de atores, a ação esperar, cenas persistentes, vibração do controle, barras de vida, números de dano, salvar e carregar, mapas e tabelas nas três linguagens, eventos de desenho, câmera, câmera lenta, hitstop, efeitos, luz, clima, grade espacial, mouse, tiles animados, a Fase 3 do exemplo e os comandos de pixel art (Scale2x, Scale3x, Scale4x, contornos, sombra, sombreamento, limpeza, redução de cores, mapa de degradê e rampa com desvio de matiz); na 3.0.0, mapas isométricos, projeção e escolha da célula sob o mouse (também atrás de paredes), alcance com salto e custo de terreno, linha de visão, áreas, bônus de altura e de posição, ordem dos turnos, IA, largada, vitória e derrota, exploração com pulo, blocos e baús, movimento na grade e livre, grupo que segue, menu de campo, loja, pousada, encontros por região, ATB, turnos, técnicas em grupo, fuga, derrota, salvar e carregar o grupo, regras e funções do RPG, cutscenes, detecção de mídia pelo conteúdo, GIF, redimensionar, reduzir cores, chave de cor, fatiar folhas, o formato versão 3, os exemplos novos e a exportação que só leva os motores usados; na 3.1.0, os gráficos de 8, 16, 32 e 64 bits (paleta do NES, 5 bits por canal, pontilhado e suavização), a escolha por cena, a malha dos polígonos tremidos (cobertura da tela, vértices na grade, rolagem com a câmera, tremor maior em movimento e o mapeamento afim), o formato com `bits` e `wobble`, a exportação que só leva o filtro quando ele é usado e os três exemplos refeitos | 202 de 202 |
 | API Django (72) | Ciclo de projetos e paletas, revisões, conflitos, exportação, PNG, formatos C e Java (a classe grande é compilada e executada com o JDK quando ele existe), o conjunto de segurança abaixo, as migrações e os campos da 2.1.0 (validação, ida e volta, documentos da 2.0 inalterados) | 72 de 72 |
 | Ferramenta Java (36) | Leitura do `.crivo`, RLE, PNG, sprite sheet e matriz, inclusive uma classe grande compilada em memória com o compilador do JDK; na 2.1.0, chaves opcionais, modos de mistura, grupos, `info` e `tags` | 36 de 36 |
 | Paridade de composição | 30 documentos aleatórios com os 19 modos de mistura, grupos (inclusive "pass-through" normais a 100%) e camadas ocultas ou de referência, compostos no editor (JS), no servidor (Python) e na ferramenta Java (`tests/fixtures/blend-parity.json`) | Mesmos pixels nos três |
-| Interface (62) | Editor aberto no Chromium de dois jeitos, contra o Django e como `Crivo.html` direto do disco, inclusive a integração com o app desktop (F11, sair e rascunho): cada ferramenta nova, seleção, colagem flutuante, gestos protegidos (Ctrl+Z no meio do arraste, setas no menu), comandos de imagem, desfazer, preferências inválidas, salvar no servidor e no navegador, baixar e reabrir o `.crivo`, baixar o PNG e o GIF, na 2.1.0 laço, varinha mágica, polígono, curva e modos de tinta, e na 2.2.0 a janela Salvar como (no navegador e no app desktop, com cancelar e Salvar como…) e o tutorial rápido (aparece uma vez, pode ser recusado e cobre as 23 ferramentas), e na 2.3.0 o Caderno (menu próprio, F8, estante, abrir, virar, fim, ocultar as pixel arts, Esc, editar a página e nome e foto de capa), e na 2.4.0 o Estúdio de jogo (F9, pintar tiles, colocar atores, eventos do ator, desfazer e refazer, rascunho no navegador, testar com F5 e Esc, usar o desenho como sprite, exportar a página `.html` e jogar nela, salvar o `.crivojogo`, aba Código, terminal em Lua e C++ no sandbox e no jogo rodando, editor de código), e na 2.5.0 o menu Imagem (Scale2x com desfazer, sombreamento, redução de cores e sel-out), a rampa com desvio de matiz do menu Cor e a Fase 3 no estúdio (campos de luz e clima, fala do NPC, área de gatilho, tiles animados, diálogo no teste, escada e gravação em GIF), sem nenhum erro no console nem violação de CSP | 61 de 62 (a falha intermitente explicada acima) |
+| Interface (70) | Editor aberto no Chromium de dois jeitos, contra o Django e como `Crivo.html` direto do disco, inclusive a integração com o app desktop (F11, sair e rascunho): cada ferramenta nova, seleção, colagem flutuante, gestos protegidos (Ctrl+Z no meio do arraste, setas no menu), comandos de imagem, desfazer, preferências inválidas, salvar no servidor e no navegador, baixar e reabrir o `.crivo`, baixar o PNG e o GIF, na 2.1.0 laço, varinha mágica, polígono, curva e modos de tinta, e na 2.2.0 a janela Salvar como (no navegador e no app desktop, com cancelar e Salvar como…) e o tutorial rápido (aparece uma vez, pode ser recusado e cobre as 23 ferramentas), e na 2.3.0 o Caderno (menu próprio, F8, estante, abrir, virar, fim, ocultar as pixel arts, Esc, editar a página e nome e foto de capa), e na 2.4.0 o Estúdio de jogo (F9, pintar tiles, colocar atores, eventos do ator, desfazer e refazer, rascunho no navegador, testar com F5 e Esc, usar o desenho como sprite, exportar a página `.html` e jogar nela, salvar o `.crivojogo`, aba Código, terminal em Lua e C++ no sandbox e no jogo rodando, editor de código), e na 2.5.0 o menu Imagem (Scale2x com desfazer, sombreamento, redução de cores e sel-out), a rampa com desvio de matiz do menu Cor e a Fase 3 no estúdio (campos de luz e clima, fala do NPC, área de gatilho, tiles animados, diálogo no teste, escada e gravação em GIF), e na 3.0.0 o editor isométrico (esculpir, desfazer, girar, trocar a visualização e jogar a batalha tática), a aba RPG com uma batalha no estilo FF e a importação de um GIF animado como ator, e na 3.1.0 o castelo (diálogo do chefe na cripta, escada do salão, terminal com scripts em Crivo Script, Lua e C++) e os polígonos tremidos escolhidos na aba Jogo e rodando sem suavização, sem nenhum erro no console nem violação de CSP | 70 de 70 na rodada final (o teste intermitente explicado acima às vezes falha) |
 | Ruff e Bandit | Estilo, bugs prováveis e padrões inseguros no Python | 0 problemas |
 | App desktop | Build reproduzível do `Crivo.exe` (gerado de novo e comparado byte a byte) e `go vet` no código Go | Idêntico; 0 problemas |
 | `check --deploy` | Configuração de produção do Django | Só avisos opcionais (HSTS em subdomínios, preload e redirecionamento HTTPS, que ficam a cargo do proxy) |
@@ -849,9 +1076,9 @@ desktop/                    código do app desktop em Go (janela WebView2, tela 
 editor/                     aplicação Django (modelos, API, validação, exportação, versões)
   static/editor/            o editor: index.html, css/, img/ e js/
     js/core/                núcleo em JavaScript, sem DOM, testado no Node
-      game/                 motor de jogo: física, regras, sons, formato .crivojogo, exportação e jogo de exemplo
+      game/                 motor de jogo: física, regras, sons, formato .crivojogo, exportação, motores isométrico e de RPG e jogos de exemplo
     js/features/            recursos ligados pelo install(app): camadas, seleção, cor, arquivos, Caderno, Jogo e pixel art
-    js/ui/                  interface: visor, ferramentas, painéis, diálogos, abas, pré-visualização, armazenamento, salvar como, tutorial, Caderno e Estúdio de jogo
+    js/ui/                  interface: visor, ferramentas, painéis, diálogos, abas, pré-visualização, armazenamento, salvar como, tutorial, Caderno, Estúdio de jogo, editor isométrico, aba RPG e Importar mídia
   migrations/               esquema do banco, paletas predefinidas, nomes em inglês (0003) e recursos avançados (0004)
   tests/                    testes da API e de segurança
 crivo/                      configurações do projeto Django
@@ -859,7 +1086,7 @@ tools/java/                 linha de comando em Java 21
 tests/js/                   testes do núcleo em JavaScript
 tests/fixtures/             documentos do teste de paridade dos modos de mistura (JS, Python e Java)
 tests/e2e/                  teste ponta a ponta da interface (Playwright)
-examples/                   projetos .crivo de exemplo (formato 2), inclusive blend-modes.crivo, e o jogo de exemplo gotinha.crivojogo
+examples/                   projetos .crivo de exemplo (formato 2), inclusive blend-modes.crivo, e os jogos de exemplo castelo.crivojogo (plataforma), colina.crivojogo (isométrico) e aurora.crivojogo (RPG)
 scripts/                    servidor estático em Node, geradores do Crivo.html e do Crivo.exe e criação do .env no Windows
 docs/                       manuais em PDF e imagens do README
 .github/workflows/          CI (testes, Ruff, Bandit, check --deploy, Playwright, Docker e build do Crivo.exe) e publicação no GitHub Pages

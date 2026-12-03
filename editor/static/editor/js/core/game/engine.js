@@ -8,11 +8,11 @@ export function gameEngine() {
   const BOUNCE = 64;
   const FLAG_BITS = { solid: SOLID, platform: PLATFORM, hazard: HAZARD, ladder: LADDER, water: WATER, ice: SOLID | ICE, bounce: SOLID | BOUNCE };
   const ENEMIES = ['patrol', 'chase', 'flyer', 'pathfinder', 'turret'];
-  const PLAYERS = ['platformer', 'topdown'];
+  const PLAYERS = ['platformer', 'topdown', 'isoHero', 'rpgHero'];
   const SOLIDS = ['block', 'mover'];
   const STEP = 1 / 60;
   const ALARMS = 12;
-  const KEYS = ['left', 'right', 'up', 'down', 'jump', 'action', 'dash'];
+  const KEYS = ['left', 'right', 'up', 'down', 'jump', 'action', 'dash', 'menu', 'turnLeft', 'turnRight'];
   const MOUSE = ['left', 'right', 'middle'];
   const EASE = {
     linear: (t) => t,
@@ -314,6 +314,17 @@ export function gameEngine() {
     return String(text ?? '').replace(/\{([^{}]{1,32})\}/g, (m, name) => (name in vars ? String(vars[name]) : m));
   }
 
+  function partyState(data, previous = null) {
+    const rpg = data.rpg || {};
+    return {
+      members: (rpg.party || []).map((id) => ({ actorId: id, snap: null })),
+      gold: num(rpg.gold, 0),
+      items: (rpg.inventory || []).map((x) => ({ item: x.item, count: num(x.count, 1) })),
+      steps: 0,
+      ...(previous || {}),
+    };
+  }
+
   function createGame(data, options = {}) {
     const refs = index(data);
     const rand = random(options.seed ?? 12345);
@@ -334,6 +345,10 @@ export function gameEngine() {
       logs: [],
       onLog: options.onLog || null,
       script: options.script || null,
+      ext: options.ext || null,
+      rpgState: partyState(data),
+      cleared: {},
+      returnTo: null,
       lib: null,
       lastError: null,
       load(sceneId, { respawn = false } = {}) {
@@ -367,6 +382,9 @@ export function gameEngine() {
       },
       reset() {
         game.vars = initialVars(data);
+        game.rpgState = partyState(data);
+        game.cleared = {};
+        game.returnTo = null;
         game.status = 'playing';
         game.ended = null;
         game.checkpoint = null;
@@ -437,7 +455,115 @@ export function gameEngine() {
       game.lib = game.script.library(data.scripts || []);
       for (const e of game.lib.errors) log(game, 'error', e);
     }
+    game.host = makeHost(game);
+    game.extApi = {};
+    if (game.ext?.iso) Object.assign(game.extApi, game.ext.iso.api(game.host));
+    if (game.ext?.jrpg) Object.assign(game.extApi, game.ext.jrpg.api(game.host));
     return game;
+  }
+
+  function memberUnit(world, actorId) {
+    const g = world.game;
+    const R = g.ext?.rpg;
+    if (!R) return null;
+    const m = g.rpgState.members.find((x) => x.actorId === actorId);
+    if (!m) return null;
+    if (!m.unit) {
+      const actor = g.refs.actors.get(actorId);
+      if (!actor) return null;
+      m.unit = R.makeUnit(actor, g.data.rpg, { team: 'player' });
+      if (m.snap) R.restoreUnit(m.unit, m.snap);
+    }
+    return m.unit;
+  }
+
+  function giveItem(world, ref, count = 1) {
+    const g = world.game;
+    const R = g.ext?.rpg;
+    const item = R ? R.findItem(g.data.rpg, ref) : null;
+    if (!item) return false;
+    const list = g.rpgState.items;
+    const slot = list.find((x) => x.item === item.id);
+    const n = Math.round(num(count, 1));
+    if (slot) slot.count = clamp(slot.count + n, 0, 99);
+    else if (n > 0) list.push({ item: item.id, count: Math.min(99, n) });
+    g.rpgState.items = list.filter((x) => x.count > 0);
+    return true;
+  }
+
+  function afterBattle(world, result) {
+    const g = world.game;
+    if (world.pending) return;
+    if (result === 'won') {
+      if (g.returnTo) world.pending = { type: 'return' };
+      else world.pending = { type: 'next' };
+    } else {
+      g.returnTo = null;
+      world.pending = { type: 'lose', text: g.data.loseText || 'Fim de jogo' };
+    }
+  }
+
+  function encounter(world, foe) {
+    const g = world.game;
+    const p = foe?.actor?.props || {};
+    fire(world, 'encounter', { a: world.player, b: foe });
+    if (world.pending) return;
+    if (p.battle && g.data.scenes.some((s) => s.id === p.battle)) {
+      const P = world.player;
+      g.returnTo = { scene: world.scene.id, x: P ? P.x : 0, y: P ? P.y : 0, z: P ? P.z : 0, foe: foe.place || '' };
+      world.pending = { type: 'goto', scene: p.battle, keepReturn: true };
+    } else if (g.ext?.jrpg && p.troop) g.ext.jrpg.startBattle(world, p.troop, foe);
+    else if (foe) damage(world, world.player, 1, foe);
+  }
+
+  function makeHost(game) {
+    return {
+      rpg: game.ext?.rpg || null,
+      own,
+      fire,
+      run,
+      sound,
+      effect,
+      emit,
+      floatText,
+      damage,
+      destroy,
+      killPlayer,
+      openDialog,
+      sendSignal,
+      moveX,
+      moveY,
+      flagAt,
+      overlap,
+      log: (text, kind = 'print') => log(game, kind, text),
+      spawnActor: (world, ref, x, y) => {
+        const actor = findActor(world.game, ref);
+        return actor ? spawn(world, actor.id, x, y) : null;
+      },
+      encounter,
+      party: (world) => world.game.rpgState,
+      giveItem,
+      memberUnit,
+      memberOf: (world, e) => (e?.actor ? memberUnit(world, e.actor.id) : null),
+      saveMember: (world, actorId, unit) => {
+        const R = world.game.ext?.rpg;
+        const m = world.game.rpgState.members.find((x) => x.actorId === actorId);
+        if (m && R) {
+          m.snap = R.snapshot(unit);
+          if (m.unit && m.unit !== unit) R.restoreUnit(m.unit, m.snap);
+        }
+      },
+      afterBattle,
+      endOverlayBattle: (world, result) => world.game.ext?.jrpg?.endBattle(world, result === 'lose' || result === 'lost' ? 'lost' : 'won'),
+      clear: (world, place) => {
+        if (!place) return;
+        const g = world.game;
+        (g.cleared[world.scene.id] ||= []).push(place);
+      },
+      format: (text) => format(text, game.vars),
+      end: (kind, text) => end(game, kind, text),
+      isA,
+    };
   }
 
   function log(game, kind, text) {
@@ -484,7 +610,7 @@ export function gameEngine() {
     return list.find((x) => x.id === ref) || list.find((x) => String(x.name).toLowerCase() === name) || null;
   }
 
-  const KEY_ALIASES = { esquerda: 'left', direita: 'right', cima: 'up', baixo: 'down', pular: 'jump', pulo: 'jump', acao: 'action', 'ação': 'action', investida: 'dash', correr: 'dash' };
+  const KEY_ALIASES = { esquerda: 'left', direita: 'right', cima: 'up', baixo: 'down', pular: 'jump', pulo: 'jump', acao: 'action', 'ação': 'action', investida: 'dash', correr: 'dash', confirmar: 'jump', cancelar: 'action', girar_esquerda: 'turnLeft', girar_direita: 'turnRight' };
 
   function keyName(k) {
     const v = String(k ?? '').toLowerCase();
@@ -823,7 +949,9 @@ export function gameEngine() {
   function saveGame(world, slot) {
     const g = world.game;
     const P = world.player;
-    const payload = { scene: world.scene.id, vars: { ...g.vars }, checkpoint: g.checkpoint, player: P ? { x: P.x, y: P.y, health: P.health } : null, time: g.time };
+    if (g.ext?.rpg) for (const m of g.rpgState.members) if (m.unit) m.snap = g.ext.rpg.snapshot(m.unit);
+    const party = { members: g.rpgState.members.map((m) => ({ actorId: m.actorId, snap: m.snap })), gold: g.rpgState.gold, items: g.rpgState.items.map((x) => ({ ...x })), steps: g.rpgState.steps };
+    const payload = { scene: world.scene.id, vars: { ...g.vars }, checkpoint: g.checkpoint, player: P ? { x: P.x, y: P.y, z: P.z || 0, health: P.health } : null, time: g.time, party, cleared: JSON.parse(JSON.stringify(g.cleared)) };
     g.storage.set(saveKey(g, slot), JSON.stringify(payload));
     return true;
   }
@@ -1292,7 +1420,7 @@ export function gameEngine() {
       has: (e, name) => (isMap(e) ? name in e.data : isEntity(e) && name in e.vars),
       call: (name, args, line, target) => {
         if (extra && extra[name] && !target) return extra[name](args);
-        const fn = API[name];
+        const fn = API[name] || g.extApi?.[name];
         if (!fn) return g.script.NOT_FOUND;
         if (!world) throw new Error(`${name} só funciona com uma cena aberta`);
         if (target && !isEntity(target)) return g.script.NOT_FOUND;
@@ -1390,12 +1518,24 @@ export function gameEngine() {
       signals: 0,
     };
     world.camera = { x: 0, y: 0, zoom: clamp(num(scene.zoom, 1), 0.25, 8), zoomTo: clamp(num(scene.zoom, 1), 0.25, 8), zoomSpeed: 0, mode: scene.camera || 'smooth', target: null };
+    world.ext = null;
+    const ext = game.ext || {};
+    if (scene.view === 'iso' && ext.iso && ext.rpg) {
+      ext.iso.setup(world, game.host);
+      world.ext = ext.iso;
+    } else if (scene.view === 'rpg' && ext.jrpg && ext.rpg) {
+      ext.jrpg.setup(world, game.host);
+      world.ext = ext.jrpg;
+    }
+    const gone = new Set(game.cleared[scene.id] || []);
     for (const p of scene.entities || []) {
-      const e = spawn(world, p.actor, num(p.x, 0), num(p.y, 0), { dir: p.flip ? -1 : 1, code: p.code || '', lang: p.lang || 'crivo' });
+      if (p.id && gone.has(p.id)) continue;
+      const e = spawn(world, p.actor, num(p.x, 0), num(p.y, 0), { dir: p.flip ? -1 : 1, code: p.code || '', lang: p.lang || 'crivo', place: p });
       if (e && p.id) e.place = p.id;
     }
     world.player = world.entities.find((e) => PLAYERS.includes(e.behavior)) || null;
     world.camera.target = world.player;
+    if (world.ext?.ready) world.ext.ready(world);
     centerCamera(world, true);
     return world;
   }
@@ -1512,6 +1652,8 @@ export function gameEngine() {
       customDraw: false,
     };
     e.customDraw = (world.game.refs.events.get(actor.id) || []).some((ev) => ev.type === 'draw');
+    if (world.iso) world.game.ext.iso.adopt(world, e, extra.place || { x, y });
+    else if (world.rpg) world.game.ext.jrpg.adopt(world, e, extra.place || { x, y });
     world.entities.push(e);
     updateAnimation(e, 0, world);
     if (world.ready) own(world, e, 'create');
@@ -2028,6 +2170,7 @@ export function gameEngine() {
     const fy = e.face.y || 0;
     fireShot(world, e, p.shoot, fx, fy);
     e.cool = Math.max(0.05, num(p.cooldown, 0.35));
+    e.attackT = Math.min(0.3, e.cool);
   }
 
   function stepMovers(world, dt) {
@@ -2195,7 +2338,7 @@ export function gameEngine() {
   function interactions(world) {
     const P = world.player;
     const now = new Set();
-    const live = world.entities.filter((e) => !e.dead && e.behavior !== 'decor');
+    const live = world.entities.filter((e) => !e.dead && e.behavior !== 'decor' && !e.ghost);
     const watched = world.rules.filter((r) => r.when?.type === 'touch');
     const n = live.length;
     const pairs = candidatePairs(world, live);
@@ -2205,6 +2348,7 @@ export function gameEngine() {
         const a = live[Math.floor(pk / n)];
         const b = live[pk % n];
         if (a.dead || b.dead || !overlap(a, b)) continue;
+        if (world.ext?.touching && !world.ext.touching(world, a, b)) continue;
         const key = a.uid < b.uid ? `${a.uid}:${b.uid}` : `${b.uid}:${a.uid}`;
         now.add(key);
         const begin = !world.touching.has(key);
@@ -2215,6 +2359,7 @@ export function gameEngine() {
           }
           own(world, a, 'collision', (ev) => !ev.other || isA(world, b, ev.other), b);
           own(world, b, 'collision', (ev) => !ev.other || isA(world, a, ev.other), a);
+          if (world.ext?.contact && world.ext.contact(world, a, b)) continue;
         }
         const pair = a === P ? [a, b] : b === P ? [b, a] : null;
         if (pair && !P.dead) {
@@ -2282,6 +2427,7 @@ export function gameEngine() {
     if (w.type !== type) return false;
     if (type === 'destroyed' || type === 'cleared') return !w.actor || isA(world, ctx.a, w.actor);
     if (type === 'goal') return !w.actor || isA(world, ctx.b, w.actor);
+    if (type === 'turnStart' || type === 'unitDefeated') return !w.actor || isA(world, ctx.a, w.actor);
     return Boolean(world);
   }
 
@@ -2312,6 +2458,15 @@ export function gameEngine() {
       const act = list[k];
       if (world !== g.world && act.type !== 'sound') return;
       const t = act.type;
+      if (t === 'cutscene') {
+        const sprite = g.refs.sprites.get(act.sprite) || [...g.refs.sprites.values()].find((x) => x.name === act.sprite);
+        if (sprite) {
+          const total = (sprite.frames || []).reduce((sum, f) => sum + num(f.d, 0.1), 0) || 1;
+          world.cutscene = { sprite: sprite.id, frame: 0, time: 0, total, text: format(String(act.text || ''), g.vars), rest: list.slice(k + 1), ctx: { ...ctx } };
+          return;
+        }
+        continue;
+      }
       if (t === 'wait') {
         const rest = list.slice(k + 1);
         if (rest.length) world.waits.push({ time: Math.max(0, Math.min(600, num(act.seconds, 1))), actions: rest, ctx: { ...ctx } });
@@ -2459,6 +2614,49 @@ export function gameEngine() {
         if (e && P) g.checkpoint = { scene: world.scene.id, x: e === P ? P.x : e.x + e.w / 2 - P.w / 2, y: e === P ? P.y : e.y + e.h - P.h, uid: e.behavior === 'checkpoint' ? e.uid : 0 };
       } else if (t === 'save') saveGame(world, act.slot);
       else if (t === 'load') loadGame(world, act.slot);
+      else if (t === 'battle') {
+        if (act.scene && g.data.scenes.some((s) => s.id === act.scene)) {
+          const P = world.player;
+          g.returnTo = { scene: world.scene.id, x: P ? P.x : 0, y: P ? P.y : 0, z: P ? P.z : 0, foe: '' };
+          world.pending = { type: 'goto', scene: act.scene, keepReturn: true };
+          return;
+        }
+        if (act.troop && g.ext?.jrpg) g.ext.jrpg.startBattle(world, act.troop, null);
+      } else if (t === 'endBattle') {
+        if (world.iso?.battle && g.extApi.battle_end) g.extApi.battle_end(world, null, null, [act.result === 'lose' ? 'lose' : 'won']);
+        else if (world.battle && g.ext?.jrpg) g.ext.jrpg.endBattle(world, act.result === 'lose' ? 'lost' : 'won');
+      } else if (t === 'rotateCamera') {
+        if (world.iso && g.ext?.iso) g.ext.iso.rotateView(world, Math.round(num(act.value, 1)));
+      } else if (t === 'setHeight') {
+        if (world.iso && g.extApi.iso_set_height) g.extApi.iso_set_height(world, null, null, [act.x, act.y, act.value]);
+      } else if (t === 'giveItem') giveItem(world, act.item, num(act.value, 1) || 1);
+      else if (t === 'gold') g.rpgState.gold = Math.max(0, g.rpgState.gold + Math.round(num(act.value, 0)));
+      else if (t === 'partyAdd') {
+        const actor = findActor(g, act.actor);
+        if (actor && !g.rpgState.members.some((m) => m.actorId === actor.id) && g.rpgState.members.length < 8) g.rpgState.members.push({ actorId: actor.id, snap: null });
+        if (world.rpg && g.ext?.jrpg) g.ext.jrpg.refreshFollowers(world);
+      } else if (t === 'partyRemove') {
+        const actor = findActor(g, act.actor);
+        if (actor && g.rpgState.members.length > 1) g.rpgState.members = g.rpgState.members.filter((m) => m.actorId !== actor.id);
+        if (world.rpg && g.ext?.jrpg) g.ext.jrpg.refreshFollowers(world);
+      } else if (t === 'restore') {
+        for (const m of g.rpgState.members) {
+          const u = memberUnit(world, m.actorId);
+          if (!u) continue;
+          u.hp = u.maxHp;
+          u.mp = u.maxMp;
+          u.ko = false;
+          u.status = {};
+          m.snap = g.ext.rpg.snapshot(u);
+        }
+      } else if (t === 'exp') {
+        for (const m of g.rpgState.members) {
+          const u = memberUnit(world, m.actorId);
+          if (!u || u.ko) continue;
+          if (g.ext.rpg.gainExp(u, num(act.value, 0), num(g.data.rpg?.battle?.maxLevel, 99)).length) fire(world, 'levelUp', { a: world.player });
+          m.snap = g.ext.rpg.snapshot(u);
+        }
+      }
     }
   }
 
@@ -2499,11 +2697,12 @@ export function gameEngine() {
     }
   }
 
-  const FALLBACK = { fall: ['jump'], hurt: ['idle'], climb: ['run'], wall: ['fall', 'jump'], dash: ['run'], swim: ['run', 'jump'], active: [] };
+  const FALLBACK = { fall: ['jump'], hurt: ['idle'], climb: ['run'], wall: ['fall', 'jump'], dash: ['run'], swim: ['run', 'jump'], active: [], idleUp: ['idle'], runUp: ['run', 'idleUp'], idleSide: ['idle'], runSide: ['run', 'idleSide'], jumpUp: ['jump', 'idleUp'], attack: ['idle'], cast: ['attack', 'idle'], ko: ['hurt', 'idle'], victory: ['idle'], defend: ['idle'] };
 
   function animationState(e) {
     if (e.dead) return 'idle';
     if (e.hurt > 0.6 && PLAYERS.includes(e.behavior)) return 'hurt';
+    if (e.attackT > 0 && e.actor.anims?.attack) return 'attack';
     if (e.dashTime > 0) return 'dash';
     if (e.climbing) return 'climb';
     if (e.wallSlide) return 'wall';
@@ -2518,9 +2717,10 @@ export function gameEngine() {
   }
 
   function updateAnimation(e, dt, world) {
+    if (e.attackT > 0) e.attackT -= dt;
     const sprite = e.sprite;
     if (!sprite || !sprite.frames?.length) return;
-    e.state = animationState(e);
+    e.state = e.animSlot || animationState(e);
     const map = e.actor.anims || {};
     let name = e.forced && sprite.anims?.[e.forced] ? e.forced : '';
     if (!name) name = map[e.state] || (FALLBACK[e.state] || []).map((k) => map[k]).find(Boolean) || map.idle || '';
@@ -2552,6 +2752,7 @@ export function gameEngine() {
   }
 
   function centerCamera(world, snap, dt = STEP) {
+    if (world.iso && world.game.ext?.iso) return world.game.ext.iso.camera(world, snap, dt);
     const cam = world.camera;
     if (cam.zoom !== cam.zoomTo) {
       if (cam.zoomSpeed > 0 && !snap) {
@@ -2714,9 +2915,34 @@ export function gameEngine() {
     return out;
   }
 
+  function stepCutscene(world, input, dt) {
+    const c = world.cutscene;
+    const sprite = world.game.refs.sprites.get(c.sprite);
+    c.time += dt;
+    let t = c.time;
+    c.frame = 0;
+    for (let i = 0; i < (sprite?.frames?.length || 0); i++) {
+      const d = num(sprite.frames[i].d, 0.1);
+      if (t < d) {
+        c.frame = i;
+        break;
+      }
+      t -= d;
+      c.frame = i;
+    }
+    if (c.time >= c.total || (c.time > 0.3 && (input.jumpPressed || input.actionPressed))) {
+      world.cutscene = null;
+      if (c.rest.length) run(world, c.rest, c.ctx);
+    }
+  }
+
   function stepWorld(game, world, input, dt, realDt = dt) {
     world.time += dt;
     tickEffects(world, realDt);
+    if (world.cutscene) {
+      stepCutscene(world, input, realDt);
+      return;
+    }
     if (game.status !== 'playing') {
       game.ended.time -= realDt;
       if (game.ended.time <= 0) world.pending = { type: 'title' };
@@ -2763,7 +2989,35 @@ export function gameEngine() {
       buildDraws(world);
       return;
     }
+    if (world.battle && world.game.ext?.jrpg) {
+      rulesPerStep(world, input, dt);
+      world.game.ext.jrpg.battleStep(world, input, dt);
+      stepTweens(world, dt);
+      stepWaits(world, dt);
+      for (const e of world.entities) if (!e.dead) updateAnimation(e, dt, world);
+      world.prevInput = input;
+      if (world.camera.target && world.camera.target.dead) world.camera.target = world.player;
+      centerCamera(world, false, dt);
+      buildDraws(world);
+      return;
+    }
+    if (world.ext?.modal && world.ext.modal(world, input, dt)) {
+      stepTweens(world, dt);
+      stepWaits(world, dt);
+      for (const e of world.entities) if (!e.dead) updateAnimation(e, dt, world);
+      world.prevInput = input;
+      centerCamera(world, false, dt);
+      buildDraws(world);
+      return;
+    }
     rulesPerStep(world, input, dt);
+    if (world.ext?.update) {
+      world.ext.update(world, input, dt);
+      if (world !== world.game.world || world.pending) {
+        buildDraws(world);
+        return;
+      }
+    }
     world.blocks = world.entities.filter((b) => !b.dead && SOLIDS.includes(b.behavior));
     stepMovers(world, dt);
     stepTweens(world, dt);
@@ -2795,7 +3049,8 @@ export function gameEngine() {
         if (prev[k] && !input[k]) own(world, e, 'keyRelease', (ev) => ev.key === k);
       }
       if (e.dead || e.behavior === 'mover') continue;
-      behave(world, e, PLAYERS.includes(e.behavior) && e === world.player ? input : none, dt);
+      if (world.ext && world.ext.owns(world, e)) world.ext.behave(world, e, PLAYERS.includes(e.behavior) && e === world.player ? input : none, dt);
+      else behave(world, e, PLAYERS.includes(e.behavior) && e === world.player ? input : none, dt);
       const out = e.x + e.w < 0 || e.x > world.width || e.y + e.h < 0 || e.y > world.height;
       if (out && !e.outside) own(world, e, 'outside');
       e.outside = out;
@@ -2834,7 +3089,28 @@ export function gameEngine() {
     const p = world.pending;
     world.pending = null;
     const livesVar = game.data.livesVar;
-    if (p.type === 'goto') game.load(p.scene);
+    if (p.type === 'goto') {
+      if (!p.keepReturn && !world.iso?.battle) game.returnTo = null;
+      game.load(p.scene);
+    } else if (p.type === 'return') {
+      const back = game.returnTo;
+      game.returnTo = null;
+      if (!back) {
+        const next = sceneAfter(game, world.scene.id);
+        if (next) game.load(next.id);
+        else end(game, 'won', game.data.winText || 'Você venceu!');
+        return;
+      }
+      if (back.foe) (game.cleared[back.scene] ||= []).push(back.foe);
+      const w = game.load(back.scene);
+      if (w && w.player) {
+        w.player.x = num(back.x, w.player.x);
+        w.player.y = num(back.y, w.player.y);
+        if (w.iso) w.player.z = num(back.z, w.player.z);
+        w.player.hurt = 1.4;
+        centerCamera(w, true);
+      }
+    }
     else if (p.type === 'prev') {
       const list = game.data.scenes;
       const i = list.findIndex((s) => s.id === world.scene.id);
@@ -2842,6 +3118,7 @@ export function gameEngine() {
     }
     else if (p.type === 'restart') game.load(world.scene.id);
     else if (p.type === 'next') {
+      game.returnTo = null;
       const next = sceneAfter(game, world.scene.id);
       if (next) game.load(next.id);
       else end(game, 'won', game.data.winText || 'Você venceu!');
@@ -2862,10 +3139,24 @@ export function gameEngine() {
       game.status = 'playing';
       game.ended = null;
       game.checkpoint = save.checkpoint && save.checkpoint.scene === save.scene ? save.checkpoint : null;
+      if (save.party && typeof save.party === 'object') {
+        const actors = new Set((game.data.actors || []).map((a) => a.id));
+        game.rpgState = {
+          members: (Array.isArray(save.party.members) ? save.party.members : []).filter((m) => actors.has(m?.actorId)).slice(0, 8).map((m) => ({ actorId: m.actorId, snap: m.snap && typeof m.snap === 'object' ? m.snap : null })),
+          gold: Math.max(0, num(save.party.gold, 0)),
+          items: (Array.isArray(save.party.items) ? save.party.items : []).filter((x) => typeof x?.item === 'string').slice(0, 128).map((x) => ({ item: x.item.slice(0, 40), count: clamp(Math.round(num(x.count, 1)), 0, 99) })),
+          steps: Math.max(0, num(save.party.steps, 0)),
+        };
+      }
+      if (save.cleared && typeof save.cleared === 'object') {
+        game.cleared = {};
+        for (const [k, v] of Object.entries(save.cleared)) if (Array.isArray(v)) game.cleared[String(k).slice(0, 40)] = v.filter((x) => typeof x === 'string').slice(0, 4096);
+      }
       const w = game.load(save.scene, { respawn: Boolean(game.checkpoint) });
       if (w && w.player && save.player && !game.checkpoint) {
         w.player.x = num(save.player.x, w.player.x);
         w.player.y = num(save.player.y, w.player.y);
+        if (w.iso) w.player.z = num(save.player.z, w.player.z);
         centerCamera(w, true);
       }
       if (w && w.player && save.player) w.player.health = Math.max(1, num(save.player.health, w.player.health));
@@ -2899,6 +3190,7 @@ export function gameEngine() {
     PRESETS: Object.keys(PRESETS),
     findPath,
     rayTiles,
+    PLAYERS,
     unpack,
     createGame,
     isA,

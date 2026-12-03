@@ -73,11 +73,11 @@ test('unpack reads the same RLE and base64 as the editor', () => {
 test('compileGame bakes frames, tag animations, tilesets and the visible bounds', () => {
   const data = compileGame(sampleGame());
   const hero = data.sprites.find((s) => s.id === 'sprite_heroi');
-  assert.equal(hero.frames.length, 5);
-  assert.deepEqual(hero.anims.andando, { frames: [2, 3], loop: true });
+  assert.equal(hero.frames.length, 13);
+  assert.deepEqual(hero.anims.andando, { frames: [2, 3, 4, 5], loop: true });
   assert.ok(hero.frames.every((f) => f.d > 0 && typeof f.px === 'string'));
   const ts = data.tilesets[0];
-  assert.deepEqual([ts.tw, ts.th, ts.columns, ts.count], [8, 8, 4, 16]);
+  assert.deepEqual([ts.tw, ts.th, ts.columns, ts.count], [16, 16, 4, 24]);
   assert.equal(data.scenes.length, 3);
   assert.deepEqual(checkGame(sampleGame()), []);
   const px = new Uint32Array(16);
@@ -128,9 +128,9 @@ test('scene helpers resize, flood fill and remove references', () => {
   assert.deepEqual(s.tiles, [1, 1, 2, 5, 1, 2, 2, 5, 5, 5, 5, 5]);
   assert.equal(floodTiles(s, 9, 9, 1), 0);
   const g = sampleGame();
-  assert.deepEqual(usedBy(g, 'sprite', 'sprite_tiles'), ['Campo']);
-  removeEverywhere(g, 'actor', 'ator_moeda');
-  assert.ok(g.scenes.every((sc) => sc.entities.every((e) => e.actor !== 'ator_moeda')));
+  assert.deepEqual(usedBy(g, 'sprite', 'sprite_tiles'), ['Castelo']);
+  removeEverywhere(g, 'actor', 'ator_vela');
+  assert.ok(g.scenes.every((sc) => sc.entities.every((e) => e.actor !== 'ator_vela')));
   removeEverywhere(g, 'scene', 'cena_1');
   assert.equal(g.start, 'cena_2');
   assert.equal(removeEverywhere(g, 'scene', 'cena_2'), true);

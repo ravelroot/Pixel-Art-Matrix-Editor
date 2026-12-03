@@ -349,6 +349,29 @@ export function gamePlayer() {
     }
   }
 
+  function cutscene(ctx, world, gfx, W, H, t) {
+    const c = world.cutscene;
+    const s = gfx.sprites.get(c.sprite);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, W, H);
+    if (s) {
+      const cv = s.canvases[c.frame] || s.canvases[0];
+      const k = Math.min(W / s.w, H / s.h);
+      const w = Math.round(s.w * k);
+      const h = Math.round(s.h * k);
+      ctx.imageSmoothingEnabled = k < 1;
+      ctx.drawImage(cv, Math.round((W - w) / 2), Math.round((H - h) / 2), w, h);
+      ctx.imageSmoothingEnabled = false;
+    }
+    if (c.text) {
+      const lines = wrap(c.text, Math.floor((W - 16) / 4)).slice(0, 3);
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(0, H - lines.length * 8 - 8, W, lines.length * 8 + 8);
+      lines.forEach((l, i) => drawText(ctx, l, Math.round((W - textWidth(l)) / 2), H - lines.length * 8 - 4 + i * 8, '#faf6ef'));
+    }
+    if (c.time > 0.6 && Math.floor(t * 2) % 2 === 0) drawText(ctx, 'Z: PULAR', W - textWidth('Z: PULAR') - 3, 3, '#c9d4e8');
+  }
+
   function render(ctx, game, gfx, engine, t, debug = null) {
     const world = game.world;
     const W = game.data.width;
@@ -373,7 +396,14 @@ export function gamePlayer() {
     ctx.fillStyle = world.scene.background || game.data.background || '#a3b4be';
     ctx.fillRect(0, 0, W, H);
     ctx.setTransform(z, 0, 0, z, 0, 0);
-    const back = gfx.sprites.get(world.scene.backdrop);
+    const X = gfx.ext || {};
+    const kit = { drawText, textWidth, drawSprite, drawTile };
+    const view = { W, H, z, cx, cy, kit };
+    const classic = world.battle && !world.battle.seamless && X.rpgR;
+    const isoScene = world.iso && X.isoR && X.iso;
+    const back = isoScene || classic ? null : gfx.sprites.get(world.scene.backdrop);
+    if (isoScene && !classic) X.isoR.drawWorld(ctx, game, gfx, t, view);
+    else if (classic) X.rpgR.battleScene(ctx, game, gfx, t, view);
     if (back) {
       const factor = (world.scene.parallax ?? 50) / 100;
       const bw = back.w;
@@ -381,7 +411,7 @@ export function gamePlayer() {
       const by = Math.round(VH - back.h - Math.min(0, cy) * factor);
       for (let x = off - (off > 0 ? bw : 0); x < VW; x += bw) drawSprite(ctx, back, 0, x, Math.min(by, VH - back.h), false);
     }
-    const ts = gfx.tilesets.get(world.scene.tileset);
+    const ts = isoScene || classic ? null : gfx.tilesets.get(world.scene.tileset);
     if (ts) {
       const c0 = Math.max(0, Math.floor(cx / ts.tw));
       const r0 = Math.max(0, Math.floor(cy / ts.th));
@@ -390,7 +420,8 @@ export function gamePlayer() {
       if (world.back) for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) drawTile(ctx, ts, world.back[r * world.cols + c], c * ts.tw - cx, r * ts.th - cy, t);
       for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) drawTile(ctx, ts, world.tiles[r * world.cols + c], c * ts.tw - cx, r * ts.th - cy, t);
     }
-    const list = world.entities.filter((e) => !e.dead && e.visible !== false && !e.customDraw).sort((a, b) => b.depth - a.depth || a.layer - b.layer);
+    const ysort = world.rpg && !isoScene;
+    const list = isoScene || classic ? [] : world.entities.filter((e) => !e.dead && e.visible !== false && !e.customDraw).sort((a, b) => b.depth - a.depth || (ysort ? a.y + a.h - (b.y + b.h) : 0) || a.layer - b.layer);
     for (const e of list) {
       const s = gfx.sprites.get(e.sprite?.id);
       if (!s) continue;
@@ -415,6 +446,8 @@ export function gamePlayer() {
         ctx.fillRect(bx, by, Math.max(1, Math.round((w * e.health) / max)), 1);
       }
     }
+    if (world.battle?.seamless && X.rpgR) X.rpgR.battleScene(ctx, game, gfx, t, view);
+    ctx.setTransform(z, 0, 0, z, 0, 0);
     runDraws(ctx, world.draws || [], gfx, world, cx, cy, t);
     for (const p of world.particles || []) {
       if (p.twinkle && Math.floor(t * 20 + p.x) % 3 === 0) continue;
@@ -427,10 +460,16 @@ export function gamePlayer() {
     ctx.globalAlpha = 1;
     weather(ctx, world, cx, cy, t, false);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    lights(ctx, world, gfx, cx, cy, z, W, H, t);
+    if (!isoScene && !classic) lights(ctx, world, gfx, cx, cy, z, W, H, t);
     ctx.setTransform(z, 0, 0, z, 0, 0);
     weather(ctx, world, cx, cy, t, true);
-    for (const e of world.entities) {
+    if (X.retro) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const shaky = X.retro.wobble(ctx, X.retro.wobbleFor(game.data, world.scene), { camX: cx, camY: cy, z, t });
+      X.retro.apply(ctx, world.iso || world.rpg || classic ? X.retro.bitsFor(game.data, world.scene) : 0, shaky);
+      ctx.setTransform(z, 0, 0, z, 0, 0);
+    }
+    for (const e of isoScene || classic ? [] : world.entities) {
       if (e.dead || e.behavior !== 'npc' || !e.near || world.dialog) continue;
       const bx = Math.round(e.x + e.w / 2) - cx - 2;
       const by = Math.round(e.y - e.hy) - cy - 9 + (Math.floor(t * 3) % 2);
@@ -445,7 +484,7 @@ export function gamePlayer() {
       drawText(ctx, f.text, Math.round(f.x - cx - textWidth(f.text) / 2), Math.round(f.y - cy), f.color);
     }
     ctx.globalAlpha = 1;
-    if (debug) {
+    if (debug && !isoScene && !classic) {
       ctx.lineWidth = 1;
       for (const e of world.entities) {
         if (e.dead) continue;
@@ -482,7 +521,7 @@ export function gamePlayer() {
     }
     let x = 3;
     const P = world.player;
-    const hudOn = !world.dialog;
+    const hudOn = !world.dialog && !world.battle && !world.rpg?.menu && !(world.iso && world.iso.mode === 'tactics');
     if (hudOn && P && P.actor.props?.health > 1) {
       const max = Math.min(10, P.actor.props.health);
       for (let i = 0; i < max; i++) drawHeart(ctx, 3 + i * 7, 3, i < Math.max(0, P.health));
@@ -495,6 +534,8 @@ export function gamePlayer() {
     if (line && hudOn) drawText(ctx, line, x, y);
     y += 8;
     runDraws(ctx, world.gui || [], gfx, world, 0, 0, t);
+    if (isoScene) X.isoR.drawUI(ctx, game, gfx, t, view);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (world.message) {
       const lines = wrap(engine.format(world.message.text, game.vars), Math.floor((W - 16) / 4));
       const bh = lines.length * 8 + 6;
@@ -503,7 +544,11 @@ export function gamePlayer() {
       ctx.fillRect(4, by, W - 8, bh);
       lines.forEach((l, i) => drawText(ctx, l, Math.round((W - textWidth(l)) / 2), by + 4 + i * 8, '#f6e4a6'));
     }
+    if (world.battle && X.rpgR) X.rpgR.battleUI(ctx, game, gfx, t, view);
+    if (world.rpg?.menu && X.rpgR) X.rpgR.menuUI(ctx, game, gfx, t, view);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     dialogBox(ctx, world, W, H, t, cy, z);
+    if (world.cutscene) cutscene(ctx, world, gfx, W, H, t);
     if (world.flash) {
       ctx.globalAlpha = Math.max(0, Math.min(1, world.flash.time / world.flash.max)) * 0.85;
       ctx.fillStyle = world.flash.color;
@@ -528,7 +573,7 @@ export function gamePlayer() {
       y += 6 * size + 2;
     }
     const hero = [...gfx.sprites.values()][0];
-    const player = (data.actors || []).find((a) => a.behavior === 'platformer' || a.behavior === 'topdown');
+    const player = (data.actors || []).find((a) => ['platformer', 'topdown', 'isoHero', 'rpgHero'].includes(a.behavior)) || (data.actors || []).find((a) => a.behavior === 'unit' && a.props?.team === 'player');
     const ps = player && gfx.sprites.get(player.sprite);
     const s = ps || hero;
     if (s) {
@@ -540,13 +585,14 @@ export function gamePlayer() {
       const msg = 'Aperte Enter';
       drawText(ctx, msg, Math.round((W - textWidth(msg)) / 2), Math.min(H - 22, y + 4), '#f6e4a6');
     }
-    const help = W >= 200 ? 'Setas: andar  Z: pular  X: acao  Shift: investida' : 'Setas  Z: pular  X: acao';
+    const rpgish = (data.scenes || []).some((s) => s.view === 'iso' || s.view === 'rpg');
+    const help = rpgish ? (W >= 200 ? 'Setas: andar  Z: confirmar  X: acao  Tab: menu  Q E: girar' : 'Setas  Z: ok  X: voltar') : W >= 200 ? 'Setas: andar  Z: pular  X: acao  Shift: investida' : 'Setas  Z: pular  X: acao';
     drawText(ctx, help, Math.round((W - textWidth(help)) / 2), H - 10, '#faf6ef');
   }
 
   const KEYMAP = {
     arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down',
-    z: 'jump', ' ': 'jump', k: 'jump', x: 'action', j: 'action', c: 'action', shift: 'dash', l: 'dash',
+    z: 'jump', ' ': 'jump', k: 'jump', x: 'action', j: 'action', c: 'action', shift: 'dash', l: 'dash', tab: 'menu', i: 'menu', q: 'turnLeft', e: 'turnRight',
   };
 
   function localStore(name) {
@@ -579,14 +625,15 @@ export function gamePlayer() {
     crt: (k) => ({ backgroundImage: `radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,0.6) 100%), linear-gradient(rgba(0,0,0,0.3) 0 ${Math.max(1, Math.round(k / 3))}px, transparent 0)`, backgroundSize: `100% 100%, 100% ${k}px`, borderRadius: `${Math.max(4, k * 3)}px` }),
   };
 
-  function play({ engine, audio, script = null, onLog = null, data, canvas, scene = null, onExit = null, host = null, touch = false, skipTitle = false, storage = null }) {
+  function play({ engine, audio, script = null, onLog = null, data, canvas, scene = null, onExit = null, host = null, touch = false, skipTitle = false, storage = null, ext = null }) {
     const gfx = art(data, engine);
+    gfx.ext = ext || {};
     const ctx = canvas.getContext('2d');
     canvas.width = data.width;
     canvas.height = data.height;
     ctx.imageSmoothingEnabled = false;
     const mix = audio.mixer();
-    const game = engine.createGame(data, { seed: (Date.now() >>> 0) || 7, script, onLog, storage: storage || localStore(data.name) });
+    const game = engine.createGame(data, { seed: (Date.now() >>> 0) || 7, script, onLog, storage: storage || localStore(data.name), ext: ext ? { iso: ext.iso, jrpg: ext.jrpg, rpg: ext.rpg } : null });
     const mouse = { x: -1, y: -1, inside: false, left: false, right: false, middle: false, pressed: new Set() };
     const BUTTONS = ['left', 'middle', 'right'];
     const point = (e) => {
@@ -723,6 +770,9 @@ export function gamePlayer() {
         if (b(0)) now.add('jump');
         if (b(1) || b(2)) now.add('action');
         if (b(3) || b(5) || b(7)) now.add('dash');
+        if (b(4)) now.add('turnLeft');
+        if (b(6)) now.add('turnRight');
+        if (b(8)) now.add('menu');
         if (b(9)) now.add('start');
       }
       for (const k of now) if (!pad.prev.has(k)) {
@@ -853,6 +903,11 @@ export function gamePlayer() {
       make('B', 'action', 'toque-b');
       make('C', 'dash', 'toque-c');
       make('≡', 'start', 'toque-start');
+      if ((data.scenes || []).some((s) => s.view === 'iso' || s.view === 'rpg')) {
+        make('M', 'menu', 'toque-menu');
+        make('↺', 'turnLeft', 'toque-girar-esq');
+        make('↻', 'turnRight', 'toque-girar-dir');
+      }
       (host || document.body).append(layer);
       pads.push(layer);
     }

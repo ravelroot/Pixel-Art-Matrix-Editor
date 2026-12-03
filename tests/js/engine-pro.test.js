@@ -57,7 +57,7 @@ function steps(game, frames, input = {}) {
 
 test('the file format keeps the new tiles, behaviors, scene lighting, camera and weather', () => {
   const p = world({ actors: [['heroi', 'platformer', { walljump: true, dash: true }, { light: { radius: 40, color: '#ffcc88', flicker: true } }], ['npc', 'npc', { say: 'a'.repeat(500) }]], scene: { ambient: 70, weather: 'snow', camera: 'deadzone', zoom: 2, parallax: 30 }, extra: { filter: 'crt', transition: 'iris' } });
-  assert.equal(GAME_VERSION, 2);
+  assert.equal(GAME_VERSION, 3);
   assert.equal(p.tilesets[0].flags[4], 'ladder');
   assert.equal(p.tilesets[0].flags[7], 'bounce');
   assert.equal(p.actors[0].props.walljump, true);
@@ -394,13 +394,14 @@ test('mouse clicks on actors, conditions with code, keys and distance', () => {
   assert.equal(b.vars.perto, 1);
 });
 
-test('the sample game has a third level with the new engine features and no problems', () => {
+test('the castle sample ends in a crypt with a boss, a checkpoint and no problems', () => {
   const sample = sampleGame();
   assert.deepEqual(checkGame(sample), []);
   const three = sample.scenes[2];
   assert.ok(three.ambient > 0);
   const behaviors = new Set(three.entities.map((e) => sample.actors.find((a) => a.id === e.actor).behavior));
-  for (const b of ['mover', 'spring', 'checkpoint', 'npc']) assert.ok(behaviors.has(b), b);
+  for (const b of ['custom', 'pathfinder', 'checkpoint', 'zone']) assert.ok(behaviors.has(b), b);
+  assert.ok(sample.scenes[1].entities.some((e) => sample.actors.find((a) => a.id === e.actor).behavior === 'mover'), 'the hall has moving platforms');
   const game = E.createGame(compileGame(sample), { seed: 3, script: S });
   game.reset();
   game.load(three.id);

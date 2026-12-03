@@ -82,6 +82,7 @@ export async function generate() {
     `script-src 'sha256-${hash}'`,
     "style-src 'unsafe-inline'",
     'img-src data: blob:',
+    'media-src blob:',
     "connect-src 'none'",
     "object-src 'none'",
     "base-uri 'none'",

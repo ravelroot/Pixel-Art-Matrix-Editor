@@ -1,7 +1,8 @@
 import { newId } from '../document.js';
+import { newRpg, normalizeRpg, newIsoSettings, newRpgSettings, normalizeIso, normalizeRpgScene, resizeCells, graphicBits, wobbleLevel, SCENE_VIEWS, TEAMS, AI_KINDS, RPG_MOVES, ISO_MAX_SIDE } from './rpg-data.js';
 
 export const GAME_FORMAT = 'crivo-jogo';
-export const GAME_VERSION = 2;
+export const GAME_VERSION = 3;
 export const GAME_EXTENSION = 'crivojogo';
 export const MAX_SCENE_SIDE = 512;
 export const MAX_VIEW = 3840;
@@ -20,8 +21,8 @@ export const CODE_TEMPLATES = {
 export const RESOLUTION_FOR = { 8: [160, 120], 16: [320, 240], 32: [640, 480], 64: [1280, 720], 128: [1920, 1080], 256: [2560, 1440], 512: [3840, 2160], 1024: [3840, 2160] };
 
 export const BEHAVIORS = {
-  platformer: { label: 'Jogador (plataforma)', props: { speed: 70, jump: 175, jumps: 1, health: 3, shoot: '', cooldown: 0.35, walljump: false, dash: false, climb: true }, anims: ['idle', 'run', 'jump', 'fall', 'hurt', 'climb', 'wall', 'dash', 'swim'], sounds: ['jump', 'hurt', 'die', 'shoot', 'land', 'dash'] },
-  topdown: { label: 'Jogador (visão de cima)', props: { speed: 60, health: 3, shoot: '', cooldown: 0.35, dash: false }, anims: ['idle', 'run', 'hurt', 'dash'], sounds: ['hurt', 'die', 'shoot', 'dash'] },
+  platformer: { label: 'Jogador (plataforma)', props: { speed: 70, jump: 175, jumps: 1, health: 3, shoot: '', cooldown: 0.35, walljump: false, dash: false, climb: true }, anims: ['idle', 'run', 'jump', 'fall', 'hurt', 'climb', 'wall', 'dash', 'swim', 'attack'], sounds: ['jump', 'hurt', 'die', 'shoot', 'land', 'dash'] },
+  topdown: { label: 'Jogador (visão de cima)', props: { speed: 60, health: 3, shoot: '', cooldown: 0.35, dash: false }, anims: ['idle', 'run', 'hurt', 'dash', 'attack'], sounds: ['hurt', 'die', 'shoot', 'dash'] },
   patrol: { label: 'Inimigo que patrulha', props: { speed: 25, health: 1, damage: 1, gravity: true, edges: true, stompable: true, range: 0 }, anims: ['idle', 'run'], sounds: ['die'] },
   chase: { label: 'Inimigo que persegue', props: { speed: 35, health: 2, damage: 1, gravity: false, range: 72, stompable: true }, anims: ['idle', 'run'], sounds: ['die'] },
   flyer: { label: 'Inimigo voador', props: { speed: 30, health: 1, damage: 1, range: 32, wave: 6, stompable: true }, anims: ['idle', 'run'], sounds: ['die'] },
@@ -41,7 +42,21 @@ export const BEHAVIORS = {
   zone: { label: 'Área de gatilho', props: { signal: '', once: true, hidden: true }, anims: ['idle', 'active'], sounds: ['activate'] },
   emitter: { label: 'Emissor de partículas', props: { effect: 'fire', every: 0.2, amount: 3, range: 0 }, anims: ['idle'], sounds: [] },
   spawner: { label: 'Gerador de atores', props: { spawns: '', every: 3, max: 3, range: 0 }, anims: ['idle', 'active'], sounds: ['spawn'] },
+  unit: { label: 'Unidade de RPG (tática e batalha)', props: { team: 'player', job: 'Guerreiro', level: 1, hp: 40, mp: 10, atk: 12, def: 6, mag: 6, res: 5, spd: 8, move: 4, leap: 2, evade: 5, crit: 5, skills: 'Atacar', ai: 'attack', leader: false, exp: 10, gold: 10, drop: '', weak: '', resist: '' }, anims: ['idle', 'run', 'idleUp', 'runUp', 'idleSide', 'runSide', 'attack', 'cast', 'hurt', 'ko', 'victory', 'defend'], sounds: ['attack', 'cast', 'hurt', 'die'] },
+  isoHero: { label: 'Herói isométrico (exploração com pulo)', props: { speed: 56, hop: 2.5, step: 1, health: 5, unit: '' }, anims: ['idle', 'run', 'idleUp', 'runUp', 'jump', 'fall', 'hurt'], sounds: ['jump', 'land', 'hurt', 'die'] },
+  isoBlock: { label: 'Bloco isométrico (sólido, pode ter surpresa)', props: { tall: 1, surprise: '', points: 1, once: true }, anims: ['idle', 'active'], sounds: ['activate'] },
+  rpgHero: { label: 'Herói de RPG (exploração em visão 3/4)', props: { speed: 60, walk: '', run: true }, anims: ['idle', 'run', 'idleUp', 'runUp', 'idleSide', 'runSide'], sounds: ['activate'] },
+  foe: { label: 'Inimigo de mapa (começa batalha ao tocar)', props: { speed: 30, range: 64, wander: 32, troop: '', battle: '', chase: true }, anims: ['idle', 'run', 'idleUp', 'runUp', 'idleSide', 'runSide'], sounds: ['activate'] },
+  chest: { label: 'Baú (dá item ou ouro uma vez)', props: { item: '', count: 1, coins: 0 }, anims: ['idle', 'active'], sounds: ['open'] },
+  shop: { label: 'Loja (vende itens)', props: { speaker: 'Vendedor', stock: 'Poção, Éter, Antídoto' }, anims: ['idle'], sounds: ['talk'] },
+  inn: { label: 'Pousada (descansa e recupera o grupo)', props: { speaker: 'Estalajadeira', price: 20 }, anims: ['idle'], sounds: ['talk'] },
+  savepoint: { label: 'Ponto de salvar', props: { heal: true }, anims: ['idle', 'active'], sounds: ['activate'] },
 };
+
+export const ISO_BEHAVIORS = ['unit', 'isoHero', 'isoBlock', 'item', 'hazard', 'goal', 'decor', 'zone', 'npc', 'checkpoint', 'emitter', 'spawner', 'custom', 'foe', 'chest'];
+export const RPG_BEHAVIORS = ['rpgHero', 'foe', 'unit', 'chest', 'shop', 'inn', 'savepoint', 'npc', 'item', 'goal', 'decor', 'zone', 'block', 'checkpoint', 'emitter', 'spawner', 'custom', 'hazard'];
+export const PLAYER_BEHAVIORS = ['platformer', 'topdown', 'isoHero', 'rpgHero'];
+export const PROP_CHOICES = { team: TEAMS, ai: AI_KINDS, walk: [['', 'Como a cena manda'], ...RPG_MOVES] };
 
 export const MAX_ALARMS = 12;
 export const EASES = [
@@ -120,6 +135,8 @@ export const EVENTS = {
   draw: { label: 'Desenhar (no mundo)', fields: [] },
   drawGui: { label: 'Desenhar na tela (HUD)', fields: [] },
   dialogEnd: { label: 'Fim do diálogo', fields: [] },
+  turnStart: { label: 'Começo do turno (RPG)', fields: [] },
+  turnEnd: { label: 'Fim do turno (RPG)', fields: [] },
 };
 
 export const CONDITIONS = {
@@ -176,12 +193,49 @@ export const PROP_LABELS = {
   amount: ['Partículas por vez', '', 1, 40, 1],
   spawns: ['Gera o ator'],
   max: ['Máximo vivos ao mesmo tempo', '', 1, 50, 1],
+  team: ['Equipe'],
+  job: ['Classe (texto)'],
+  level: ['Nível', '', 1, 99, 1],
+  hp: ['Vida máxima (HP)', '', 1, 99999, 1],
+  mp: ['Magia máxima (MP)', '', 0, 9999, 1],
+  atk: ['Ataque', '', 0, 999, 1],
+  def: ['Defesa', '', 0, 999, 1],
+  mag: ['Magia', '', 0, 999, 1],
+  res: ['Resistência mágica', '', 0, 999, 1],
+  spd: ['Velocidade', '', 1, 99, 1],
+  move: ['Movimento', 'células', 1, 20, 1],
+  walk: ['Jeito de andar'],
+  leap: ['Salto entre alturas', 'níveis', 0, 31, 1],
+  evade: ['Esquiva', '%', 0, 95, 1],
+  crit: ['Chance de crítico', '%', 0, 100, 1],
+  skills: ['Habilidades (nomes separados por vírgula)'],
+  ai: ['Inteligência (IA)'],
+  leader: ['É o líder da equipe'],
+  exp: ['Experiência que dá ao cair', '', 0, 999999, 1],
+  gold: ['Ouro que dá ao cair', '', 0, 999999, 1],
+  drop: ['Deixa cair o item'],
+  weak: ['Fraco contra (elementos)'],
+  resist: ['Resiste a (elementos)'],
+  hop: ['Altura do pulo', 'níveis', 0, 16, 0.5],
+  step: ['Sobe degraus de até', 'níveis', 0, 8, 0.5],
+  unit: ['Unidade de batalha (ator)'],
+  tall: ['Altura do bloco', 'níveis', 1, 31, 1],
+  surprise: ['Solta ao bater por baixo (ator)'],
+  run: ['Corre com Shift'],
+  troop: ['Tropa da batalha'],
+  battle: ['Cena da batalha tática'],
+  chase: ['Persegue quando vê o jogador'],
+  item: ['Item'],
+  count: ['Quantidade', '', 1, 99, 1],
+  coins: ['Ouro', '', 0, 999999, 1],
+  stock: ['Itens à venda (nomes separados por vírgula)'],
+  price: ['Preço por noite', 'ouro', 0, 999999, 1],
 };
 
-export const STRING_LIMITS = { say: 600, speaker: 40 };
+export const STRING_LIMITS = { say: 600, speaker: 40, skills: 300, stock: 300, weak: 80, resist: 80 };
 
-export const ANIM_LABELS = { idle: 'Parado', run: 'Andando', jump: 'Pulando', fall: 'Caindo', hurt: 'Machucado', climb: 'Subindo escada', wall: 'Na parede', dash: 'Investida', swim: 'Nadando', active: 'Ativo' };
-export const SOUND_SLOTS = { jump: 'Ao pular', hurt: 'Ao levar dano', die: 'Ao morrer', shoot: 'Ao atirar', collect: 'Ao ser pego', spawn: 'Ao surgir', land: 'Ao tocar o chão', dash: 'Na investida', activate: 'Ao ativar', talk: 'Ao falar' };
+export const ANIM_LABELS = { idle: 'Parado', run: 'Andando', jump: 'Pulando', fall: 'Caindo', hurt: 'Machucado', climb: 'Subindo escada', wall: 'Na parede', dash: 'Investida', swim: 'Nadando', active: 'Ativo', idleUp: 'Parado de costas', runUp: 'Andando de costas', idleSide: 'Parado de lado', runSide: 'Andando de lado', attack: 'Atacando', cast: 'Lançando magia', ko: 'Desmaiado', victory: 'Comemorando', defend: 'Defendendo' };
+export const SOUND_SLOTS = { jump: 'Ao pular', hurt: 'Ao levar dano', die: 'Ao morrer', shoot: 'Ao atirar', collect: 'Ao ser pego', spawn: 'Ao surgir', land: 'Ao tocar o chão', dash: 'Na investida', activate: 'Ao ativar', talk: 'Ao falar', attack: 'Ao atacar', cast: 'Ao lançar magia', open: 'Ao abrir' };
 export const TILE_FLAGS = [
   ['', 'Vazio (passa por ele)'],
   ['solid', 'Sólido'],
@@ -209,6 +263,13 @@ export const TRIGGERS = {
   signal: { label: 'Quando um sinal for enviado', fields: ['signal'] },
   checkpoint: { label: 'Quando o jogador marcar um ponto de controle', fields: [] },
   land: { label: 'Quando o jogador tocar o chão', fields: [] },
+  battleStart: { label: 'Quando uma batalha começar', fields: [] },
+  battleWon: { label: 'Quando vencer a batalha', fields: [] },
+  battleLost: { label: 'Quando perder a batalha', fields: [] },
+  turnStart: { label: 'Quando começar o turno de um ator', fields: ['actor'] },
+  unitDefeated: { label: 'Quando uma unidade cair', fields: ['actor'] },
+  levelUp: { label: 'Quando alguém subir de nível', fields: [] },
+  encounter: { label: 'Quando houver um encontro', fields: [] },
 };
 
 export const ACTIONS = {
@@ -263,9 +324,20 @@ export const ACTIONS = {
   save: { label: 'Salvar o jogo', fields: ['slot'] },
   load: { label: 'Carregar o jogo salvo', fields: ['slot'] },
   wait: { label: 'Esperar e continuar depois', fields: ['seconds'] },
+  battle: { label: 'Começar batalha (tropa ou cena tática)', fields: ['troop', 'scene'] },
+  endBattle: { label: 'Encerrar a batalha', fields: ['result'] },
+  rotateCamera: { label: 'Girar a câmera isométrica (passos de 90°)', fields: ['value'] },
+  setHeight: { label: 'Mudar a altura de uma célula isométrica', fields: ['x', 'y', 'value'] },
+  giveItem: { label: 'Dar item ao grupo', fields: ['item', 'value'] },
+  gold: { label: 'Somar ouro', fields: ['value'] },
+  partyAdd: { label: 'Entrar no grupo', fields: ['actor'] },
+  partyRemove: { label: 'Sair do grupo', fields: ['actor'] },
+  restore: { label: 'Recuperar todo o grupo', fields: [] },
+  exp: { label: 'Dar experiência ao grupo', fields: ['value'] },
+  cutscene: { label: 'Tocar vídeo ou animação em tela cheia', fields: ['sprite', 'text'] },
 };
 
-export const KEY_LABELS = { jump: 'Pular (Z ou Espaço)', action: 'Ação (X)', dash: 'Investida (Shift ou L)', up: 'Cima', down: 'Baixo', left: 'Esquerda', right: 'Direita' };
+export const KEY_LABELS = { jump: 'Pular ou confirmar (Z ou Espaço)', action: 'Ação ou cancelar (X)', dash: 'Investida ou correr (Shift ou L)', up: 'Cima', down: 'Baixo', left: 'Esquerda', right: 'Direita', menu: 'Menu (Tab ou I)', turnLeft: 'Girar câmera à esquerda (Q)', turnRight: 'Girar câmera à direita (E)' };
 export const TARGET_LABELS = { self: 'este ator (self)', other: 'o outro (na colisão)', a: 'o ator A (quem tocou)', b: 'o ator B (quem foi tocado)', player: 'o jogador' };
 export const OPERATORS = ['>=', '<=', '==', '!=', '>', '<'];
 
@@ -333,12 +405,32 @@ export function newGame(name = 'Meu jogo') {
     textSpeed: 40,
     hpBars: false,
     damageNumbers: false,
+    bits: 0,
+    wobble: 0,
+    rpg: newRpg(),
     start: scene.id,
   };
 }
 
 export function newScene(name, cols = 40, rows = 15) {
   return { id: newId('cena'), name, cols, rows, tileset: '', background: '', backdrop: '', parallax: 50, music: '', ambient: 0, ambientColor: '#0b0812', weather: '', camera: 'smooth', zoom: 1, tiles: new Array(cols * rows).fill(0), entities: [] };
+}
+
+export function newIsoScene(name, cols = 12, rows = 12, mode = 'tactics') {
+  cols = Math.max(1, Math.min(ISO_MAX_SIDE, cols));
+  rows = Math.max(1, Math.min(ISO_MAX_SIDE, rows));
+  const scene = newScene(name, cols, rows);
+  scene.view = 'iso';
+  scene.iso = { ...newIsoSettings(cols, rows), mode };
+  scene.background = '#2b3a52';
+  return scene;
+}
+
+export function newRpgScene(name, cols = 32, rows = 24) {
+  const scene = newScene(name, cols, rows);
+  scene.view = 'rpg';
+  scene.rpg = newRpgSettings(cols, rows);
+  return scene;
 }
 
 export function newActor(name, sprite = '', behavior = 'decor') {
@@ -359,6 +451,7 @@ function normalizeProps(raw, behavior) {
     if (typeof v === 'boolean') out[k] = Boolean(value);
     else if (k === 'signal') out[k] = signalName(value);
     else if (k === 'effect') out[k] = PARTICLE_PRESETS.some(([id]) => id === value) ? value : v;
+    else if (PROP_CHOICES[k] && typeof v === 'string') out[k] = PROP_CHOICES[k].some(([id]) => id === value) ? value : v;
     else if (typeof v === 'string') out[k] = text(value, '', STRING_LIMITS[k] || 40);
     else {
       const [, , min, max] = PROP_LABELS[k] || [];
@@ -465,9 +558,13 @@ export function normalizeGame(data) {
   });
   const actorIds = new Set(actors.map((a) => a.id));
   for (const a of actors) if (!actorIds.has(a.parent) || a.parent === a.id) a.parent = '';
+  const rpg = normalizeRpg(data.rpg, actorIds);
+  const troopIds = new Set(rpg.troops.map((t) => t.id));
   const scenes = (Array.isArray(data.scenes) ? data.scenes : []).slice(0, 128).map((s) => {
-    const cols = Math.round(number(s?.cols, 40, 1, MAX_SCENE_SIDE));
-    const rows = Math.round(number(s?.rows, 15, 1, MAX_SCENE_SIDE));
+    const view = choice(s?.view, SCENE_VIEWS, 'side');
+    const side = view === 'iso' ? ISO_MAX_SIDE : MAX_SCENE_SIDE;
+    const cols = Math.round(number(s?.cols, 40, 1, side));
+    const rows = Math.round(number(s?.rows, 15, 1, side));
     const tiles = new Array(cols * rows).fill(0);
     const src = Array.isArray(s?.tiles) ? s.tiles : [];
     for (let i = 0; i < tiles.length && i < src.length; i++) tiles[i] = Math.round(number(src[i], 0, 0, 65535));
@@ -476,6 +573,11 @@ export function normalizeGame(data) {
       if (typeof e.code === 'string' && e.code.trim()) {
         item.code = e.code.slice(0, MAX_CODE);
         item.lang = CODE_LANGS.some(([k]) => k === e.lang) ? e.lang : 'crivo';
+      }
+      if (view !== 'side') {
+        item.face = Math.round(number(e.face, 2, 0, 3));
+        if (TEAMS.some(([k]) => k === e.team)) item.team = e.team;
+        if (view === 'iso' && Number(e.lift) > 0) item.lift = Math.round(number(e.lift, 0, 0, 31));
       }
       return item;
     });
@@ -498,11 +600,14 @@ export function normalizeGame(data) {
       ambient: Math.round(number(s?.ambient, 0, 0, 100)),
       ambientColor: color(s?.ambientColor, '#0b0812'),
       weather: choice(s?.weather, WEATHER, ''),
+      wobble: wobbleLevel(s?.wobble, null),
       camera: choice(s?.camera, CAMERA_MODES, 'smooth'),
       zoom: number(s?.zoom, 1, 0.25, 8),
       persistent: Boolean(s?.persistent),
       tiles,
       entities,
+      ...(view === 'iso' ? { view, iso: normalizeIso(s?.iso, cols, rows, rpg.terrains.length) } : {}),
+      ...(view === 'rpg' ? { view, rpg: normalizeRpgScene(s?.rpg, cols, rows, troopIds, spriteIds) } : {}),
     };
   });
   if (!scenes.length) scenes.push(newScene('Fase 1'));
@@ -554,6 +659,9 @@ export function normalizeGame(data) {
     textSpeed: Math.round(number(data.textSpeed, 40, 5, 400)),
     hpBars: Boolean(data.hpBars),
     damageNumbers: Boolean(data.damageNumbers),
+    bits: graphicBits(data.bits, 0),
+    wobble: wobbleLevel(data.wobble, 0),
+    rpg,
     start: sceneIds.has(data.start) ? data.start : scenes[0].id,
   };
 }
@@ -574,7 +682,7 @@ export function parseGame(textValue) {
 
 export function usedBy(game, kind, id) {
   if (kind === 'sprite') return [...game.actors.filter((a) => a.sprite === id).map((a) => a.name), ...game.tilesets.filter((t) => t.sprite === id).map((t) => t.name)];
-  if (kind === 'actor') return game.scenes.filter((s) => s.entities.some((e) => e.actor === id)).map((s) => s.name);
+  if (kind === 'actor') return [...game.scenes.filter((s) => s.entities.some((e) => e.actor === id)).map((s) => s.name), ...(game.rpg?.troops || []).filter((t) => t.members.includes(id)).map((t) => `tropa ${t.name}`)];
   if (kind === 'tileset') return game.scenes.filter((s) => s.tileset === id).map((s) => s.name);
   return [];
 }
@@ -585,9 +693,14 @@ export function removeEverywhere(game, kind, id) {
     for (const a of game.actors) if (a.sprite === id) a.sprite = '';
     for (const t of game.tilesets) if (t.sprite === id) t.sprite = '';
     for (const s of game.scenes) if (s.backdrop === id) s.backdrop = '';
+    for (const s of game.scenes) if (s.rpg && s.rpg.battleBack === id) s.rpg.battleBack = '';
   } else if (kind === 'actor') {
     game.actors = game.actors.filter((a) => a.id !== id);
     for (const s of game.scenes) s.entities = s.entities.filter((e) => e.actor !== id);
+    if (game.rpg) {
+      game.rpg.party = game.rpg.party.filter((p) => p !== id);
+      for (const t of game.rpg.troops) t.members = t.members.filter((m) => m !== id);
+    }
   } else if (kind === 'tileset') {
     game.tilesets = game.tilesets.filter((t) => t.id !== id);
     for (const s of game.scenes) if (s.tileset === id) s.tileset = '';
@@ -601,8 +714,9 @@ export function removeEverywhere(game, kind, id) {
 }
 
 export function resizeScene(scene, cols, rows) {
-  cols = Math.round(Math.max(1, Math.min(MAX_SCENE_SIDE, cols)));
-  rows = Math.round(Math.max(1, Math.min(MAX_SCENE_SIDE, rows)));
+  const limit = scene.iso ? ISO_MAX_SIDE : MAX_SCENE_SIDE;
+  cols = Math.round(Math.max(1, Math.min(limit, cols)));
+  rows = Math.round(Math.max(1, Math.min(limit, rows)));
   const tiles = new Array(cols * rows).fill(0);
   for (let r = 0; r < Math.min(rows, scene.rows); r++) for (let c = 0; c < Math.min(cols, scene.cols); c++) tiles[r * cols + c] = scene.tiles[r * scene.cols + c] || 0;
   if (Array.isArray(scene.back)) {
@@ -610,6 +724,14 @@ export function resizeScene(scene, cols, rows) {
     for (let r = 0; r < Math.min(rows, scene.rows); r++) for (let c = 0; c < Math.min(cols, scene.cols); c++) back[r * cols + c] = scene.back[r * scene.cols + c] || 0;
     scene.back = back;
   }
+  if (scene.iso) {
+    scene.iso.heights = resizeCells(scene.iso.heights, scene.cols, scene.rows, cols, rows, 1);
+    scene.iso.terrain = resizeCells(scene.iso.terrain, scene.cols, scene.rows, cols, rows, 0);
+    scene.iso.slopes = resizeCells(scene.iso.slopes, scene.cols, scene.rows, cols, rows, 0);
+    scene.iso.deploy = scene.iso.deploy.map((i) => [i % scene.cols, Math.floor(i / scene.cols)]).filter(([c, r]) => c < cols && r < rows).map(([c, r]) => r * cols + c);
+    if (scene.iso.goalC >= cols || scene.iso.goalR >= rows) scene.iso.goalC = scene.iso.goalR = -1;
+  }
+  if (scene.rpg) scene.rpg.regions = resizeCells(scene.rpg.regions, scene.cols, scene.rows, cols, rows, 0);
   scene.cols = cols;
   scene.rows = rows;
   scene.tiles = tiles;

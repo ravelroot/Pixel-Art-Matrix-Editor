@@ -24,6 +24,9 @@ export const SCRIPT_HELP = [
   ['Mapas', 'var m = map_create(); m.vida = 3; map_set(m, "nome", "Gota"); map_get(m, "nome", padrão), map_has, map_delete, map_keys, map_size'],
   ['Desenho (eventos Desenhar)', 'draw_self(), draw_sprite(sprite, quadro, x, y, [escala_x, escala_y, ângulo]), draw_rect(x, y, l, a, cor, só_borda), draw_circle(x, y, r, cor, só_borda), draw_line(x1, y1, x2, y2, cor), draw_text(x, y, texto, cor, tamanho, centralizar), draw_bar(x, y, l, a, valor, máximo, cor, fundo), draw_set_alpha(a)'],
   ['Mouse', 'mouse_check("left" | "right" | "middle"), mouse_pressed("left"), mouse_over([inst]); o evento Clique do mouse roda no ator clicado'],
+  ['Isométrico', 'iso_height(c, r), iso_set_height(c, r, h), iso_terrain(c, r), iso_set_terrain(c, r, "Pedra"), iso_cell_x([inst]), iso_cell_y([inst]), iso_z([inst]), iso_rotation(), iso_rotate(±1), iso_jump([inst,] níveis), iso_path_length(inst, c, r), iso_line_of_sight(c1, r1, c2, r2)'],
+  ['Batalha tática', 'battle_active_unit(), battle_round(), battle_end("won" | "lose"), unit_get(inst, "hp" | "maxhp" | "mp" | "atk" | "def" | "mag" | "res" | "spd" | "move" | "leap" | "team" | "ko"), unit_set(inst, "hp", valor), unit_status(inst, "poison" | "haste" | "protect"…, turnos), unit_team(inst)'],
+  ['RPG e grupo', 'gold(), gold_add(n), item_add("Poção", n), item_remove("Poção", n), item_count("Poção"), party_size(), party_add("Lúmen"), party_remove("Vento"), party_heal(), member_get(0, "hp"), member_set(0, "hp", 10), exp_add(n), battle_start("Goblins"), battle_active(), encounter_rate([passos]), menu_open(), steps()'],
   ['Terminal', 'print(...) mostra aqui; step(n) avança n quadros; reset() recomeça; pause() e resume() no teste; debug() mostra as caixas de colisão; ajuda e limpar'],
 ];
 

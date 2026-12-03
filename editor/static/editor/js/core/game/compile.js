@@ -108,12 +108,16 @@ export function compileGame(game, cache = new Map()) {
     ambient: s.ambient || 0,
     ambientColor: s.ambientColor || '#0b0812',
     weather: s.weather || '',
+    wobble: s.wobble ?? null,
     camera: s.camera || 'smooth',
     zoom: s.zoom || 1,
     persistent: Boolean(s.persistent),
     tiles: s.tiles.slice(),
     back: Array.isArray(s.back) ? s.back.slice() : null,
-    entities: s.entities.map((e) => ({ id: e.id, actor: e.actor, x: e.x, y: e.y, flip: e.flip, code: e.code || '', lang: e.lang || 'crivo' })),
+    entities: s.entities.map((e) => ({ id: e.id, actor: e.actor, x: e.x, y: e.y, flip: e.flip, code: e.code || '', lang: e.lang || 'crivo', face: e.face || 0, team: e.team || '', lift: e.lift || 0 })),
+    view: s.view || 'side',
+    iso: s.iso ? JSON.parse(JSON.stringify(s.iso)) : null,
+    rpg: s.rpg ? JSON.parse(JSON.stringify(s.rpg)) : null,
   }));
   return {
     name: game.name,
@@ -142,21 +146,45 @@ export function compileGame(game, cache = new Map()) {
     textSpeed: game.textSpeed || 40,
     hpBars: Boolean(game.hpBars),
     damageNumbers: Boolean(game.damageNumbers),
+    bits: game.bits || 0,
+    wobble: game.wobble || 0,
+    rpg: game.rpg ? JSON.parse(JSON.stringify(game.rpg)) : null,
     start: game.start,
   };
 }
 
 export function checkGame(game) {
   const problems = [];
-  const players = game.actors.filter((a) => a.behavior === 'platformer' || a.behavior === 'topdown');
-  if (!players.length) problems.push('Nenhum ator é o jogador: crie um ator com o comportamento "Jogador".');
+  const players = game.actors.filter((a) => ['platformer', 'topdown', 'isoHero', 'rpgHero'].includes(a.behavior));
+  const tactics = game.scenes.filter((s) => s.view === 'iso' && s.iso?.mode === 'tactics');
+  if (!players.length && tactics.length < game.scenes.length) problems.push('Nenhum ator é o jogador: crie um ator com o comportamento "Jogador", "Herói isométrico" ou "Herói de RPG".');
+  const byId = new Map(game.actors.map((a) => [a.id, a]));
   for (const s of game.scenes) {
+    if (s.view === 'iso' && s.iso?.mode === 'tactics') {
+      const team = (e) => e.team || byId.get(e.actor)?.props?.team;
+      const units = s.entities.filter((e) => byId.get(e.actor)?.behavior === 'unit');
+      if (!units.some((e) => team(e) === 'player')) problems.push(`A batalha "${s.name}" não tem unidades da equipe Jogador.`);
+      if (!units.some((e) => team(e) === 'enemy') && s.iso.victory !== 'reach' && s.iso.victory !== 'survive') problems.push(`A batalha "${s.name}" não tem inimigos para derrotar.`);
+      continue;
+    }
     const has = s.entities.some((e) => players.some((p) => p.id === e.actor));
     if (!has) problems.push(`A cena "${s.name}" não tem o jogador.`);
+    if (s.view === 'rpg' && s.rpg && s.rpg.rate > 0 && !s.rpg.encounters.some((list) => list.length)) problems.push(`A cena "${s.name}" tem encontros aleatórios mas nenhuma tropa nas regiões.`);
     if (!s.tileset && s.tiles.some((t) => t)) problems.push(`A cena "${s.name}" tem tiles mas nenhum tileset escolhido.`);
   }
-  for (const a of game.actors) if (!a.sprite) problems.push(`O ator "${a.name}" não tem sprite.`);
+  for (const a of game.actors) if (!a.sprite && !['isoBlock', 'zone', 'goal'].includes(a.behavior)) problems.push(`O ator "${a.name}" não tem sprite.`);
   for (const a of game.actors) if ((a.behavior === 'turret' || (a.behavior === 'platformer' && a.props.shoot)) && a.props.shoot && !game.actors.some((x) => x.id === a.props.shoot)) problems.push(`O ator "${a.name}" atira um projétil que não existe mais.`);
   for (const a of game.actors) if (a.behavior === 'turret' && !a.props.shoot) problems.push(`A torre "${a.name}" não tem projétil: escolha um em "Atira (projétil)".`);
+  const rpg = game.rpg;
+  if (rpg) {
+    const names = new Set(rpg.skills.flatMap((k) => [k.id, k.name.toLowerCase()]));
+    for (const a of game.actors) {
+      if (a.behavior !== 'unit') continue;
+      for (const n of String(a.props.skills || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean)) if (!names.has(n)) problems.push(`A unidade "${a.name}" usa a habilidade "${n}", que não existe na aba RPG.`);
+    }
+    for (const a of game.actors) if (a.behavior === 'foe' && !a.props.troop && !a.props.battle) problems.push(`O inimigo de mapa "${a.name}" não tem tropa nem cena de batalha.`);
+    for (const t of rpg.troops) if (!t.members.length) problems.push(`A tropa "${t.name}" está vazia.`);
+    if (game.scenes.some((s) => s.view === 'rpg') && !rpg.party.length) problems.push('O grupo (aba RPG) está vazio: escolha quem luta nas batalhas.');
+  }
   return problems;
 }

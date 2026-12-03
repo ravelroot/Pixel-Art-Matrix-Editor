@@ -3926,3 +3926,267 @@ p.jogo-dica {
 .ce-pos {
   white-space: nowrap;
 }
+
+.jogo-iso .jogo-centro {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.jogo-iso .jogo-ferramentas {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.jogo-iso-ver {
+  font-size: 12px;
+}
+
+.jogo-iso-ver input[type='number'],
+.jogo-iso .jogo-ferramentas input[type='number'] {
+  width: 56px;
+}
+
+.jogo-iso-canvas {
+  cursor: cell;
+}
+
+.jogo-iso-perfil {
+  display: block;
+  width: 100%;
+  height: 64px;
+  image-rendering: pixelated;
+  border-top: 1px solid var(--border);
+  background: #1d1613;
+}
+
+.jogo-iso-mini {
+  width: 100%;
+  max-width: 212px;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  background: var(--area);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.jogo-terrenos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.jogo-terreno {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  font-size: 12px;
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.jogo-terreno span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jogo-terreno.ativo {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.jogo-terreno-cor {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+
+.jogo-terreno-mini,
+.jogo-terreno-grande {
+  image-rendering: pixelated;
+  flex: 0 0 auto;
+}
+
+.jogo-rpg {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+}
+
+.jogo-subabas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.jogo-subaba {
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.jogo-subaba.ativa {
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+.jogo-rpg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.jogo-rpg-duo {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 16px;
+  min-height: 0;
+}
+
+.jogo-rpg-duo > .jogo-lado {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.jogo-membro {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.jogo-membro strong {
+  display: block;
+}
+
+.jogo-membro small {
+  display: block;
+}
+
+.jogo-chips,
+.jogo-escolhas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.jogo-chip {
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.jogo-chip:hover {
+  border-color: var(--accent);
+}
+
+.jogo-campo-largo {
+  display: grid;
+  gap: 4px;
+}
+
+.jogo-diagrama {
+  display: grid;
+  grid-template-columns: repeat(var(--lado), 10px);
+  gap: 1px;
+  width: max-content;
+  padding: 4px;
+  background: var(--area);
+  border-radius: var(--radius);
+}
+
+.jogo-celula {
+  width: 10px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.jogo-celula.alcance {
+  background: #ff6b5c;
+}
+
+.jogo-celula.area {
+  background: #ffd65a;
+}
+
+.jogo-celula.eu {
+  background: #6bb6ff;
+}
+
+.jogo-calculadora {
+  padding: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.jogo-resultado {
+  margin: 0;
+  font-size: 13px;
+}
+
+dialog.jogo:focus {
+  outline: none;
+}
+
+dialog.jogo.soltando {
+  outline: 3px dashed var(--accent);
+  outline-offset: -8px;
+}
+
+.midia-dialogo {
+  width: min(860px, 96vw);
+}
+
+.midia-corpo {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.midia-lado {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.midia-previa {
+  width: 240px;
+  height: 180px;
+  image-rendering: pixelated;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.midia-opcoes input[type='number'] {
+  width: 90px;
+}
+
+@media (max-width: 720px) {
+  .midia-corpo,
+  .jogo-rpg-duo {
+    grid-template-columns: 1fr;
+  }
+}
