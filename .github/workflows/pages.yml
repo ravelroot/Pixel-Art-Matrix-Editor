@@ -1,11 +1,10 @@
 name: GitHub Pages
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-    paths:
-      - Crivo.html
-      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
@@ -20,6 +19,11 @@ concurrency:
 jobs:
   publicar:
     name: Publicar Crivo.html
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment:
@@ -27,9 +31,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
 
       - name: Montar o site
         run: |
+          test -s Crivo.html
           mkdir -p _site
           cp Crivo.html _site/index.html
           cp Crivo.html _site/Crivo.html
