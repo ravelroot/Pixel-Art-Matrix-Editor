@@ -1,11 +1,12 @@
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generate } from './build-portable.js';
+import { MANUAL_FILE } from '../editor/static/editor/js/core/manual.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const DESKTOP = join(ROOT, 'desktop');
@@ -209,6 +210,7 @@ async function main() {
     await writeFile(join(ROOT, 'Crivo.html'), html, 'utf8');
   }
   await writeFile(join(DESKTOP, 'Crivo.html'), html, 'utf8');
+  await copyFile(join(ROOT, MANUAL_FILE), join(DESKTOP, MANUAL_FILE));
 
   if (!check) {
     await build(EXE, version);

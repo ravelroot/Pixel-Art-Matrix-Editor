@@ -63,7 +63,7 @@ class HeadersTest(CleanTestCase):
             r = c.get(url)
             with self.subTest(url=url):
                 csp = r["Content-Security-Policy"]
-                for directive in ("default-src 'self'", "script-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "base-uri 'self'"):
+                for directive in ("default-src 'self'", "script-src 'self'", "object-src 'self' https://ravelroot.github.io", "frame-ancestors 'none'", "base-uri 'self'"):
                     self.assertIn(directive, csp)
                 self.assertNotIn("unsafe-eval", csp)
                 self.assertEqual(r["X-Frame-Options"], "DENY")

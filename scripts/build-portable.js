@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MANUAL_ORIGIN } from '../editor/static/editor/js/core/manual.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const EDITOR = join(ROOT, 'editor', 'static', 'editor');
@@ -84,7 +85,8 @@ export async function generate() {
     'img-src data: blob:',
     'media-src blob:',
     "connect-src 'none'",
-    "object-src 'none'",
+    `object-src 'self' file: ${MANUAL_ORIGIN}`,
+    `frame-src 'self' file: ${MANUAL_ORIGIN}`,
     "base-uri 'none'",
     "form-action 'none'",
   ].join('; ');

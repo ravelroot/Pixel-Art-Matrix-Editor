@@ -38,9 +38,11 @@ jobs:
       - name: Montar o site
         run: |
           test -s Crivo.html
+          test -s Manual-Crivo.pdf
           mkdir -p _site
           cp Crivo.html _site/index.html
           cp Crivo.html _site/Crivo.html
+          cp Manual-Crivo.pdf _site/Manual-Crivo.pdf
 
       - uses: actions/configure-pages@v5
 

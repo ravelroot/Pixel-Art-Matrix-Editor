@@ -4,6 +4,7 @@ from . import api, views
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("Manual-Crivo.pdf", views.manual, name="manual"),
     path("api/v2", api.index),
     path("api/v2/", api.index),
     path("api/v2/health", api.health, name="health"),

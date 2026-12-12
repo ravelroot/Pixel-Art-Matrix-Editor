@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="light">
   <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r000UpQIYZV/Y68LfgQ1i30ggMYy8ox6pT/AWT8A8YY='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IJ5uST6FPB3m5HHwKL888twhkUXMJmPa4UuIvJzcEq0='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'; object-src 'self' file: https://ravelroot.github.io; frame-src 'self' file: https://ravelroot.github.io; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Crivo</title>
     <meta name="description" content="Crivo: editor de pixel art baseado em matrizes, com camadas, animação, histórico ilimitado e exportação para jogos.">
@@ -4245,6 +4245,231 @@ dialog.jogo.soltando {
   .midia-corpo,
   .jogo-rpg-duo {
     grid-template-columns: 1fr;
+  }
+}
+
+.manual {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  color: var(--text);
+  background: var(--area);
+}
+
+.manual:not([open]) {
+  display: none;
+}
+
+.manual[open] {
+  animation: manual-entrada 0.18s ease-out;
+}
+
+.manual::backdrop {
+  background: transparent;
+}
+
+@keyframes manual-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.manual-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.manual-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.manual-ico {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  color: var(--accent-text);
+  background: var(--accent);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 0 rgba(43, 29, 23, 0.28);
+}
+
+.manual-titulo {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.manual-titulo h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+
+.manual-sub {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.manual-acoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.manual-selo {
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--secondary);
+  white-space: nowrap;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+.manual-selo[hidden] {
+  display: none;
+}
+
+.manual-tecla {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.manual-palco {
+  display: grid;
+  min-height: 0;
+  padding: 16px;
+}
+
+.manual-folha {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.manual-pdf {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.manual-aviso {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.manual-aviso h3 {
+  margin: 4px 0 0;
+  font-size: 16px;
+}
+
+.manual-aviso p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.manual-aviso .button {
+  margin-top: 6px;
+  text-decoration: none;
+}
+
+.manual-aviso-ico {
+  color: var(--accent);
+}
+
+.manual-pixels {
+  display: flex;
+  gap: 6px;
+  height: 22px;
+  align-items: flex-end;
+}
+
+.manual-pixels i {
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  animation: manual-pixel 0.9s steps(1, end) infinite;
+}
+
+.manual-pixels i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.manual-pixels i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes manual-pixel {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 640px) {
+  .manual-palco {
+    padding: 8px;
+  }
+
+  .manual-tecla {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manual[open],
+  .manual-pixels i {
+    animation: none;
+  }
+
+  .manual-pixels i {
+    opacity: 0.8;
   }
 }
     </style>
@@ -9178,6 +9403,7 @@ const BITMAPS = {
   sketchbook: B('.########.', '##.......#', '##.#####.#', '##.......#', '##.......#', '##..###..#', '##.......#', '##.......#', '.########.'),
   photo: B('##########', '#........#', '#......#.#', '#...#....#', '#..###...#', '#.#####.##', '##########'),
   frames: B('##########', '#..#..#..#', '##########', '#........#', '#........#', '#........#', '##########'),
+  manual: B('.###...###.', '#...#.#...#', '#.##.#.##.#', '#....#....#', '#.##.#.##.#', '#....#....#', '#.##.#.##.#', '#....#....#', '.####.####.'),
 };
 
 function bitmapPath(bitmap) {
@@ -9558,7 +9784,7 @@ function sheetMetadata(name, layout, frames, fps) {
   };
 }
 
-function asepriteSheetMetadata(doc, layout, { image, scale = 1, format = 'hash', name = doc.name, version = '3.1.1' } = {}) {
+function asepriteSheetMetadata(doc, layout, { image, scale = 1, format = 'hash', name = doc.name, version = '3.2.0' } = {}) {
   const rgbaHex = (hex, fallback) => {
     const h = String(hex || fallback).replace('#', '').toLowerCase();
     return '#' + (h.length === 8 ? h : h.slice(0, 6) + 'ff');
@@ -12615,6 +12841,7 @@ const SHORTCUTS = [
   ['Ctrl + Shift + S', 'Salvar como (escolher outra pasta ou outro nome)'],
   ['Ctrl + O', 'Abrir arquivo (.crivo ou .ase) em uma nova aba'],
   ['Ctrl + Tab e Ctrl + Shift + Tab', 'Próxima aba e aba anterior'],
+  ['F1', 'Manual técnico: abrir o PDF dentro do Crivo (Esc fecha)'],
   ['F7', 'Mostrar ou ocultar a pré-visualização'],
   ['F8', 'Caderno: abrir a estante de cadernos em 3D (← → viram as páginas, Esc fecha)'],
   ['Ctrl + E', 'Exportar imagem'],
@@ -36738,6 +36965,160 @@ function install(app) {
 return { install };
 })();
 
+modules["js/core/manual.js"] = (() => {
+const MANUAL_FILE = 'Manual-Crivo.pdf';
+const MANUAL_ORIGIN = 'https://ravelroot.github.io';
+const MANUAL_ONLINE = `${MANUAL_ORIGIN}/Pixel-Art-Matrix-Editor/${MANUAL_FILE}`;
+const MANUAL_VIEW = '#view=FitH';
+
+function manualSources(pageUrl) {
+  const local = new URL(MANUAL_FILE, pageUrl).href;
+  return local === MANUAL_ONLINE ? [local] : [local, MANUAL_ONLINE];
+}
+
+function viewerUrl(source) {
+  return source + MANUAL_VIEW;
+}
+
+function isOnline(source) {
+  return source === MANUAL_ONLINE;
+}
+return { MANUAL_FILE, MANUAL_ORIGIN, MANUAL_ONLINE, MANUAL_VIEW, manualSources, viewerUrl, isOnline };
+})();
+
+modules["js/ui/manual.js"] = (() => {
+const { el } = modules["js/ui/util.js"];
+const { icon } = modules["js/ui/icons.js"];
+const { MANUAL_FILE, MANUAL_ONLINE, manualSources, viewerUrl, isOnline } = modules["js/core/manual.js"];
+
+const WAIT_LIMIT = 20000;
+
+const NOTICES = {
+  semLeitor: {
+    title: 'Este navegador não mostra PDF dentro do Crivo',
+    body: 'Abra o manual numa aba nova para ler, baixar ou imprimir.',
+  },
+  indisponivel: {
+    title: 'Não foi possível abrir o manual',
+    body: `O arquivo ${MANUAL_FILE} não está ao lado do Crivo e a versão online não respondeu. Confira a conexão e tente de novo.`,
+  },
+};
+
+class ManualViewer {
+  constructor({ version, pageUrl = location.href }) {
+    this.version = version;
+    this.sources = manualSources(pageUrl);
+    this.index = 0;
+    this.timer = 0;
+    this.dialog = null;
+  }
+
+  get isOpen() {
+    return Boolean(this.dialog?.open);
+  }
+
+  get source() {
+    return this.sources[this.index];
+  }
+
+  show() {
+    if (!this.dialog) this.build();
+    if (!this.dialog.open) this.dialog.showModal();
+    this.closeButton.focus();
+  }
+
+  close() {
+    if (this.dialog?.open) this.dialog.close();
+  }
+
+  build() {
+    this.chip = el('span', { class: 'manual-selo', hidden: true, title: `Lido de ${MANUAL_ONLINE}` }, 'Versão online');
+    this.closeButton = el('button', { type: 'button', class: 'icon-button close', title: 'Fechar o manual (Esc)', 'aria-label': 'Fechar o manual', onclick: () => this.close() }, '×');
+    this.sheet = el('div', { class: 'manual-folha' });
+    this.dialog = el(
+      'dialog',
+      { class: 'manual', 'aria-labelledby': 'manual-titulo' },
+      el(
+        'header',
+        { class: 'manual-topo' },
+        el(
+          'div',
+          { class: 'manual-marca' },
+          el('span', { class: 'manual-ico', html: icon('manual', 20) }),
+          el('div', { class: 'manual-titulo' }, el('h2', { id: 'manual-titulo' }, 'Manual técnico'), el('span', { class: 'manual-sub' }, `Crivo ${this.version} · ${MANUAL_FILE}`)),
+        ),
+        el('div', { class: 'manual-acoes' }, this.chip, el('kbd', { class: 'manual-tecla' }, 'Esc'), this.closeButton),
+      ),
+      el('div', { class: 'manual-palco' }, this.sheet),
+    );
+    document.body.append(this.dialog);
+    if (navigator.pdfViewerEnabled === false) this.notice('semLeitor');
+    else this.load(0);
+  }
+
+  load(index) {
+    clearTimeout(this.timer);
+    this.index = index;
+    this.chip.hidden = !isOnline(this.source);
+    const pdf = el('object', { class: 'manual-pdf', type: 'application/pdf', 'aria-label': 'Manual técnico do Crivo em PDF' }, this.noticeBox('semLeitor'));
+    pdf.setAttribute('data', viewerUrl(this.source));
+    pdf.addEventListener('load', () => this.ready(), { once: true });
+    pdf.addEventListener('error', () => this.fail(), { once: true });
+    this.loader = el(
+      'div',
+      { class: 'manual-aviso manual-carregando', role: 'status' },
+      el('span', { class: 'manual-pixels', 'aria-hidden': 'true' }, el('i'), el('i'), el('i')),
+      el('p', {}, isOnline(this.source) ? 'Abrindo a versão online do manual…' : 'Abrindo o manual…'),
+    );
+    this.sheet.replaceChildren(pdf, this.loader);
+    this.timer = setTimeout(() => this.ready(), WAIT_LIMIT);
+  }
+
+  ready() {
+    clearTimeout(this.timer);
+    this.loader?.remove();
+    this.loader = null;
+  }
+
+  fail() {
+    clearTimeout(this.timer);
+    if (this.index + 1 < this.sources.length) this.load(this.index + 1);
+    else this.notice('indisponivel');
+  }
+
+  notice(kind) {
+    clearTimeout(this.timer);
+    this.loader = null;
+    this.chip.hidden = true;
+    this.sheet.replaceChildren(this.noticeBox(kind));
+  }
+
+  noticeBox(kind) {
+    const { title, body } = NOTICES[kind];
+    const action =
+      kind === 'indisponivel'
+        ? el('button', { type: 'button', class: 'button primary', onclick: () => this.load(0) }, 'Tentar de novo')
+        : el('a', { class: 'button primary', href: this.sources[this.sources.length - 1], target: '_blank', rel: 'noopener' }, 'Abrir o manual');
+    return el('div', { class: 'manual-aviso', role: kind === 'indisponivel' ? 'alert' : null }, el('span', { class: 'manual-aviso-ico', html: icon('manual', 44) }), el('h3', {}, title), el('p', {}, body), action);
+  }
+}
+return { ManualViewer };
+})();
+
+modules["js/features/manual.js"] = (() => {
+const { ManualViewer } = modules["js/ui/manual.js"];
+
+function install(app) {
+  const manual = new ManualViewer({ version: app.version });
+  app.commands.manual = { label: 'Manual técnico (PDF)', shortcut: 'F1', fn: () => manual.show() };
+  app.addMenuItems('Ajuda', ['manual'], 'shortcuts');
+  app.addMenu('Manual', 'manual');
+  app.addShortcut({ key: 'f1', run: () => manual.show() });
+  app.manual = manual;
+}
+return { install };
+})();
+
 modules["js/main.js"] = (() => {
 const { serialize, deserialize, fileNameFor } = modules["js/core/format.js"];
 const { colorToHex } = modules["js/core/colors.js"];
@@ -36762,8 +37143,9 @@ const { install: installFiles } = modules["js/features/files.js"];
 const { install: installSketchbook } = modules["js/features/sketchbook.js"];
 const { install: installGame } = modules["js/features/game.js"];
 const { install: installPixelArt } = modules["js/features/pixelart.js"];
+const { install: installManual } = modules["js/features/manual.js"];
 
-const VERSION = '3.1.1';
+const VERSION = '3.2.0';
 
 const DESKTOP = typeof window.crivoDesktop?.toggleFullscreen === 'function' ? window.crivoDesktop : null;
 
@@ -37040,6 +37422,7 @@ const MENUS = [
 const extraShortcuts = [];
 const extraToolOptions = [];
 const app = {
+  version: VERSION,
   editor,
   viewport,
   controller,
@@ -37103,6 +37486,17 @@ function buildMenus() {
     openMenu = null;
   };
   for (const [title, items] of MENUS) {
+    if (typeof items === 'string') {
+      const action = el('button', { type: 'button', class: 'menu-button', 'aria-haspopup': 'dialog', title: COMMANDS[items].shortcut ? `${COMMANDS[items].label} (${COMMANDS[items].shortcut})` : null }, title);
+      action.addEventListener('click', (e) => {
+        e.stopPropagation();
+        close();
+        execute(items);
+      });
+      action.addEventListener('mouseenter', close);
+      bar.append(el('div', { class: 'menu-group' }, action));
+      continue;
+    }
     const menu = el('div', { class: 'menu', role: 'menu', hidden: true });
     const button = el('button', { type: 'button', class: 'menu-button', 'aria-haspopup': 'true', 'aria-expanded': 'false' }, title);
     const fill = () =>
@@ -37662,6 +38056,7 @@ async function init() {
   installSketchbook(app);
   installGame(app);
   installPixelArt(app);
+  installManual(app);
   buildTools();
   buildOptions();
   buildView();

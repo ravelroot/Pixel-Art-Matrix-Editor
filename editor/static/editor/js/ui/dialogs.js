@@ -588,6 +588,7 @@ export const SHORTCUTS = [
   ['Ctrl + Shift + S', 'Salvar como (escolher outra pasta ou outro nome)'],
   ['Ctrl + O', 'Abrir arquivo (.crivo ou .ase) em uma nova aba'],
   ['Ctrl + Tab e Ctrl + Shift + Tab', 'Próxima aba e aba anterior'],
+  ['F1', 'Manual técnico: abrir o PDF dentro do Crivo (Esc fecha)'],
   ['F7', 'Mostrar ou ocultar a pré-visualização'],
   ['F8', 'Caderno: abrir a estante de cadernos em 3D (← → viram as páginas, Esc fecha)'],
   ['Ctrl + E', 'Exportar imagem'],

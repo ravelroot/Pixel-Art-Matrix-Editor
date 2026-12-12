@@ -379,7 +379,7 @@ class EditorTests:
         dialog = self.page.locator("dialog.caderno")
         self.assertTrue(dialog.is_visible(), "F8 opens the sketchbook")
         self.assertEqual(self.page.locator(".caderno-item").count(), 3)
-        self.assertEqual(self.page.locator("#menus .menu-button").all_inner_texts()[-3:], ["Caderno", "Jogo", "Ajuda"], "the Caderno has its own menu, before Jogo and Ajuda")
+        self.assertEqual(self.page.locator("#menus .menu-button").all_inner_texts()[-4:], ["Caderno", "Jogo", "Manual", "Ajuda"], "the Caderno has its own menu, before Jogo, Manual and Ajuda")
         self.assertEqual(self.page.locator("#caderno-titulo").inner_text(), "Projetos abertos")
         self.page.keyboard.press("b")
         self.assertEqual(self.page.evaluate("() => window.crivo.editor.state.tool"), "pencil", "tool shortcuts stay off while it is open")
@@ -417,6 +417,59 @@ class EditorTests:
         self.page.keyboard.press("F8")
         self.page.keyboard.press("Escape")
         self.assertFalse(self.page.locator("dialog.caderno").count(), "Esc on the shelf closes it")
+
+    def pdf_viewer(self, enabled):
+        self.page.evaluate("(on) => Object.defineProperty(Navigator.prototype, 'pdfViewerEnabled', { configurable: true, get: () => on })", enabled)
+
+    def test_manual_tab_shows_the_pdf_inside_the_editor_and_falls_back_to_the_online_copy(self):
+        start = self.page.url
+        self.pdf_viewer(True)
+        self.page.evaluate(
+            """() => {
+                window.manualTried = [];
+                const set = Element.prototype.setAttribute;
+                Element.prototype.setAttribute = function (name, value) {
+                    if (this instanceof HTMLObjectElement && name === 'data') window.manualTried.push(value);
+                    return set.call(this, name, value);
+                };
+            }"""
+        )
+        self.assertEqual(self.page.locator("#menus .menu-button").all_inner_texts()[-2:], ["Manual", "Ajuda"], "Manual is a tab of its own, before Ajuda")
+        self.page.get_by_role("button", name="Manual", exact=True).click()
+        dialog = self.page.locator("dialog.manual")
+        self.assertTrue(dialog.is_visible(), "the Manual tab opens the manual over the editor")
+        self.assertEqual(self.page.url, start, "without leaving the page")
+        self.assertEqual(self.page.locator("#manual-titulo").inner_text(), "Manual técnico")
+        self.assertEqual(self.page.locator(".manual-sub").inner_text(), f"Crivo {VERSION} · Manual-Crivo.pdf")
+        local = self.page.evaluate("() => new URL('Manual-Crivo.pdf', location.href).href") + "#view=FitH"
+        online = "https://ravelroot.github.io/Pixel-Art-Matrix-Editor/Manual-Crivo.pdf#view=FitH"
+        self.page.wait_for_selector(".manual-aviso[role=alert]")
+        self.assertEqual(self.page.evaluate("() => window.manualTried"), [local, online], "the manual next to the editor comes first, then the online copy, in the same place")
+        self.assertEqual(self.page.locator(".manual-aviso h3").inner_text(), "Não foi possível abrir o manual", "this test browser has no PDF reader, so both fail")
+        self.assertTrue(self.page.locator(".manual-selo").is_hidden())
+        self.page.get_by_role("button", name="Tentar de novo").click()
+        self.page.wait_for_function("() => window.manualTried.length === 4")
+        self.assertEqual(self.page.evaluate("() => window.manualTried.slice(2)"), [local, online])
+        self.page.keyboard.press("Escape")
+        self.assertFalse(dialog.is_visible(), "Esc closes the manual")
+        self.page.locator("#viewport").hover()
+        self.page.keyboard.press("F1")
+        self.assertTrue(dialog.is_visible(), "F1 opens it again")
+        self.assertEqual(self.page.locator("dialog.manual").count(), 1, "the same reader is reused, so the PDF keeps its page")
+        self.page.locator(".manual .close").click()
+        self.assertFalse(dialog.is_visible())
+        self.menu("Ajuda", "Manual técnico (PDF)")
+        self.assertTrue(dialog.is_visible(), "it is also in the Ajuda menu")
+
+    def test_manual_explains_when_the_browser_cannot_show_pdfs(self):
+        self.pdf_viewer(False)
+        self.page.locator("#viewport").hover()
+        self.page.keyboard.press("F1")
+        self.assertEqual(self.page.locator("object.manual-pdf").count(), 0)
+        self.assertEqual(self.page.locator(".manual-aviso h3").inner_text(), "Este navegador não mostra PDF dentro do Crivo")
+        link = self.page.locator(".manual-aviso a")
+        self.assertEqual((link.get_attribute("target"), link.get_attribute("rel")), ("_blank", "noopener"), "only an explicit click opens it outside the editor")
+        self.assertTrue(link.get_attribute("href").endswith("/Manual-Crivo.pdf"))
 
     def test_sketchbook_menu_opens_a_notebook_and_customizes_the_cover(self):
         self.menu("Caderno", "Caderno em branco")
@@ -1133,6 +1186,7 @@ class SingleFileTest(EditorTests, unittest.TestCase):
         policy = self.page.get_attribute('meta[http-equiv="Content-Security-Policy"]', "content")
         self.assertIn("default-src 'none'", policy)
         self.assertIn("connect-src 'none'", policy, "without a server, the page does not talk to the network")
+        self.assertIn("frame-src 'self' file: https://ravelroot.github.io", policy, "the PDF reader of the Manual tab runs in a frame")
         self.assertIn("Modo local", self.page.inner_text("#status-storage"))
         self.page.get_by_role("button", name="Arquivo", exact=True).click()
         self.assertEqual(self.page.get_by_role("menuitem", name="Sair do Crivo").count(), 0, "outside the desktop app there is no Quit")

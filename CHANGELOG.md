@@ -1,5 +1,23 @@
 # Histórico de versões
 
+## 3.2.0 — 12/12/2026
+
+**Aba Manual:** a barra de menus ganhou a aba **Manual**, entre **Jogo** e **Ajuda**, que abre o manual técnico (`Manual-Crivo.pdf`) por cima do editor, sem sair da página. Também abre com **F1** e com **Ajuda → Manual técnico (PDF)**; Esc ou o × fecham, e o PDF continua na página em que estava quando a aba abre de novo. O cabeçalho segue o visual do Crivo (ícone de livro em pixel art na cor de destaque, nome e versão) e o PDF fica numa folha com borda e sombra sobre o fundo da área de desenho, nas quatro paletas e nos dois temas. Miniaturas, busca, zoom, baixar e imprimir vêm do leitor de PDF do navegador.
+
+**Em todos os modos, sem internet:** o `Crivo.exe` traz o manual embutido e o grava ao lado do `Crivo.html` na pasta do Crivo em AppData; o servidor Django entrega o PDF em `/Manual-Crivo.pdf` (com `Last-Modified` e resposta 304); o `npm run serve` faz o mesmo; o GitHub Pages publica o PDF junto com o editor; e o `Crivo.html` aberto do disco lê o `Manual-Crivo.pdf` da mesma pasta.
+
+**Cópia online de reserva:** quando o PDF não está ao lado do editor, o Crivo abre a cópia do GitHub Pages no mesmo lugar, com o selo **Versão online**; se nenhuma das duas abrir, aparece um aviso com **Tentar de novo**. Num navegador sem leitor de PDF, um aviso explica e oferece **Abrir o manual**.
+
+**Segurança:** a CSP passa a liberar `object-src` e `frame-src` só para a própria origem (mais `file:` no `Crivo.html`) e para `https://ravelroot.github.io`. No servidor, o PDF sai com `X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'` e `Content-Disposition: inline`; o resto do site continua com `DENY` e `frame-ancestors 'none'`.
+
+**App desktop:** o `Crivo.exe` passa de 4,4 MB para 17,4 MB por causa do manual embutido. Se o PDF não puder ser gravado na pasta do Crivo, o app abre normalmente e o manual usa a cópia online.
+
+**Testes:** 205 testes do núcleo (3 novos: fontes do manual em cada modo), 76 da API (4 novos: PDF, cabeçalhos, 304, 405, 404 e CSP) e 74 de interface (4 novos: a aba, F1, o menu Ajuda, a troca para a cópia online, o aviso sem leitor de PDF e a CSP do `Crivo.html`).
+
+**Documentação:** README com a seção "Manual dentro do Crivo (3.2.0)", a captura nova e o atalho F1.
+
+**Compatibilidade:** nada muda no formato `.crivo`, no `.crivojogo`, na API nem no banco de dados; não há migração nova.
+
 ## 3.1.1 — 12/12/2026
 
 **Barras de rolagem:** todas as barras do editor, do Estúdio de jogo e das janelas ganharam um visual próprio do Crivo, no navegador, no `Crivo.html` e no app desktop. São finas e arredondadas, sem as setas do Windows, com fundo transparente e cores tiradas da paleta ativa: o tom de borda da paleta em repouso, um tom mais marcado ao passar o mouse e a cor de destaque enquanto a barra é arrastada. Seguem automaticamente as paletas Crivo, Bento, Sonda e Nexo, no tema claro e no escuro. No Firefox, as barras usam as mesmas cores no modo fino.

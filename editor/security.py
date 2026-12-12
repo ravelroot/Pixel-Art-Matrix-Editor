@@ -8,6 +8,8 @@ from django.http import JsonResponse
 
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
+MANUAL_ORIGIN = "https://ravelroot.github.io"
+
 CONTENT_SECURITY_POLICY = "; ".join(
     [
         "default-src 'self'",
@@ -17,7 +19,8 @@ CONTENT_SECURITY_POLICY = "; ".join(
         "media-src 'self' blob:",
         "font-src 'self'",
         "connect-src 'self'",
-        "object-src 'none'",
+        f"object-src 'self' {MANUAL_ORIGIN}",
+        f"frame-src 'self' {MANUAL_ORIGIN}",
         "base-uri 'self'",
         "form-action 'self'",
         "frame-ancestors 'none'",

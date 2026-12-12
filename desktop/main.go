@@ -20,6 +20,9 @@ import (
 //go:embed Crivo.html
 var page []byte
 
+//go:embed Manual-Crivo.pdf
+var manual []byte
+
 var version = "dev"
 
 const (
@@ -209,15 +212,28 @@ func prepareDataDir() (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	target := filepath.Join(dir, "Crivo.html")
-	if existing, err := os.ReadFile(target); err == nil && bytes.Equal(existing, page) {
-		return dir, nil
-	}
-	temporary := target + ".new"
-	if err := os.WriteFile(temporary, page, 0o644); err != nil {
+	if err := writeIfChanged(filepath.Join(dir, "Crivo.html"), page); err != nil {
 		return "", err
 	}
-	return dir, os.Rename(temporary, target)
+	_ = writeIfChanged(filepath.Join(dir, "Manual-Crivo.pdf"), manual)
+	return dir, nil
+}
+
+func writeIfChanged(target string, data []byte) error {
+	if info, err := os.Stat(target); err == nil && info.Size() == int64(len(data)) {
+		if existing, err := os.ReadFile(target); err == nil && bytes.Equal(existing, data) {
+			return nil
+		}
+	}
+	temporary := target + ".new"
+	if err := os.WriteFile(temporary, data, 0o644); err != nil {
+		return err
+	}
+	if err := os.Rename(temporary, target); err != nil {
+		_ = os.Remove(temporary)
+		return err
+	}
+	return nil
 }
 
 func fileURL(path string) string {

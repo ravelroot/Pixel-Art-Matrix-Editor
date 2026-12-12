@@ -31,8 +31,9 @@ import { install as installFiles } from './features/files.js';
 import { install as installSketchbook } from './features/sketchbook.js';
 import { install as installGame } from './features/game.js';
 import { install as installPixelArt } from './features/pixelart.js';
+import { install as installManual } from './features/manual.js';
 
-const VERSION = '3.1.1';
+const VERSION = '3.2.0';
 
 const DESKTOP = typeof window.crivoDesktop?.toggleFullscreen === 'function' ? window.crivoDesktop : null;
 
@@ -309,6 +310,7 @@ const MENUS = [
 const extraShortcuts = [];
 const extraToolOptions = [];
 const app = {
+  version: VERSION,
   editor,
   viewport,
   controller,
@@ -372,6 +374,17 @@ function buildMenus() {
     openMenu = null;
   };
   for (const [title, items] of MENUS) {
+    if (typeof items === 'string') {
+      const action = el('button', { type: 'button', class: 'menu-button', 'aria-haspopup': 'dialog', title: COMMANDS[items].shortcut ? `${COMMANDS[items].label} (${COMMANDS[items].shortcut})` : null }, title);
+      action.addEventListener('click', (e) => {
+        e.stopPropagation();
+        close();
+        execute(items);
+      });
+      action.addEventListener('mouseenter', close);
+      bar.append(el('div', { class: 'menu-group' }, action));
+      continue;
+    }
     const menu = el('div', { class: 'menu', role: 'menu', hidden: true });
     const button = el('button', { type: 'button', class: 'menu-button', 'aria-haspopup': 'true', 'aria-expanded': 'false' }, title);
     const fill = () =>
@@ -931,6 +944,7 @@ async function init() {
   installSketchbook(app);
   installGame(app);
   installPixelArt(app);
+  installManual(app);
   buildTools();
   buildOptions();
   buildView();
