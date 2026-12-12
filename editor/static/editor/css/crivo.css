@@ -271,6 +271,57 @@
   box-sizing: border-box;
 }
 
+:root {
+  --scrollbar-size: 12px;
+  --scrollbar-thumb: var(--border-strong);
+  --scrollbar-thumb-hover: var(--text-faint);
+  --scrollbar-thumb-active: var(--accent);
+}
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+  background: transparent;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+  border-width: 2px;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-active);
+  border-width: 2px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  :root {
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  * {
+    scrollbar-width: thin;
+  }
+}
+
 html,
 body {
   height: 100%;
@@ -566,7 +617,6 @@ h2 {
   background: var(--surface-2);
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
-  scrollbar-width: thin;
 }
 
 .options,
@@ -609,7 +659,6 @@ h2 {
 .options {
   min-width: 0;
   overflow-x: auto;
-  scrollbar-width: thin;
 }
 
 .option-hint {
@@ -695,7 +744,6 @@ input[type='checkbox'] {
   background: var(--surface);
   border-left: 1px solid var(--border);
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .panel {
@@ -1124,7 +1172,6 @@ input[type='checkbox'] {
   gap: 6px;
   overflow-x: auto;
   min-width: 0;
-  scrollbar-width: thin;
 }
 
 .frame {
@@ -1709,7 +1756,6 @@ kbd {
   gap: 2px;
   padding: 4px 6px 0;
   overflow-x: auto;
-  scrollbar-width: thin;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }

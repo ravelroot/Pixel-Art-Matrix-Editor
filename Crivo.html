@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="light">
   <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1rqZAfmt9WRLDQA7WeOSADCY/We3iXKSgLSWw+NFMg8='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r000UpQIYZV/Y68LfgQ1i30ggMYy8ox6pT/AWT8A8YY='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Crivo</title>
     <meta name="description" content="Crivo: editor de pixel art baseado em matrizes, com camadas, animação, histórico ilimitado e exportação para jogos.">
@@ -280,6 +280,57 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+:root {
+  --scrollbar-size: 12px;
+  --scrollbar-thumb: var(--border-strong);
+  --scrollbar-thumb-hover: var(--text-faint);
+  --scrollbar-thumb-active: var(--accent);
+}
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+  background: transparent;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+  border-width: 2px;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-active);
+  border-width: 2px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  :root {
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  * {
+    scrollbar-width: thin;
+  }
 }
 
 html,
@@ -577,7 +628,6 @@ h2 {
   background: var(--surface-2);
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
-  scrollbar-width: thin;
 }
 
 .options,
@@ -620,7 +670,6 @@ h2 {
 .options {
   min-width: 0;
   overflow-x: auto;
-  scrollbar-width: thin;
 }
 
 .option-hint {
@@ -706,7 +755,6 @@ input[type='checkbox'] {
   background: var(--surface);
   border-left: 1px solid var(--border);
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .panel {
@@ -1135,7 +1183,6 @@ input[type='checkbox'] {
   gap: 6px;
   overflow-x: auto;
   min-width: 0;
-  scrollbar-width: thin;
 }
 
 .frame {
@@ -1720,7 +1767,6 @@ kbd {
   gap: 2px;
   padding: 4px 6px 0;
   overflow-x: auto;
-  scrollbar-width: thin;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
@@ -9512,7 +9558,7 @@ function sheetMetadata(name, layout, frames, fps) {
   };
 }
 
-function asepriteSheetMetadata(doc, layout, { image, scale = 1, format = 'hash', name = doc.name, version = '3.1.0' } = {}) {
+function asepriteSheetMetadata(doc, layout, { image, scale = 1, format = 'hash', name = doc.name, version = '3.1.1' } = {}) {
   const rgbaHex = (hex, fallback) => {
     const h = String(hex || fallback).replace('#', '').toLowerCase();
     return '#' + (h.length === 8 ? h : h.slice(0, 6) + 'ff');
@@ -36717,7 +36763,7 @@ const { install: installSketchbook } = modules["js/features/sketchbook.js"];
 const { install: installGame } = modules["js/features/game.js"];
 const { install: installPixelArt } = modules["js/features/pixelart.js"];
 
-const VERSION = '3.1.0';
+const VERSION = '3.1.1';
 
 const DESKTOP = typeof window.crivoDesktop?.toggleFullscreen === 'function' ? window.crivoDesktop : null;
 

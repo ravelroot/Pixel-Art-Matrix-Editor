@@ -32,7 +32,7 @@ import { install as installSketchbook } from './features/sketchbook.js';
 import { install as installGame } from './features/game.js';
 import { install as installPixelArt } from './features/pixelart.js';
 
-const VERSION = '3.1.0';
+const VERSION = '3.1.1';
 
 const DESKTOP = typeof window.crivoDesktop?.toggleFullscreen === 'function' ? window.crivoDesktop : null;
 

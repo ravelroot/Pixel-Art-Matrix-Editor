@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 3.1.1 — 12/12/2026
+
+**Barras de rolagem:** todas as barras do editor, do Estúdio de jogo e das janelas ganharam um visual próprio do Crivo, no navegador, no `Crivo.html` e no app desktop. São finas e arredondadas, sem as setas do Windows, com fundo transparente e cores tiradas da paleta ativa: o tom de borda da paleta em repouso, um tom mais marcado ao passar o mouse e a cor de destaque enquanto a barra é arrastada. Seguem automaticamente as paletas Crivo, Bento, Sonda e Nexo, no tema claro e no escuro. No Firefox, as barras usam as mesmas cores no modo fino.
+
+**Publicação:** o GitHub Pages agora publica o `Crivo.html` sempre que o CI termina com sucesso no `main`, sem depender da lista de arquivos alterados no push.
+
+**Compatibilidade:** nada muda no formato `.crivo`, no `.crivojogo`, na API nem no banco de dados; não há migração nova.
+
 ## 3.1.0 — 03/12/2026
 
 **Exemplos refeitos:** os três jogos de exemplo do Estúdio de jogo foram refeitos do zero com o máximo de detalhe em gráfico e em mecânica, com arte e música originais desenhadas por código; só o gênero, as mecânicas, as proporções e o clima lembram os clássicos de referência.
